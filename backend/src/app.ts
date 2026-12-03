@@ -1,18 +1,43 @@
-import express from 'express';
-import cors from 'cors';
-import patientRoutes from './routes/patient.routes';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import pool from "./config/db";
+import authRoutes from "./routes/authRoutes";
+import patientRoutes from "./routes/patientRoutes";
+import userRoutes from "./routes/userRoutes";
+
+dotenv.config();
 
 const app = express();
-const PORT = 3000;
 
 // Middleware
-app.use(cors()); // Lejon frontend-in të komunikojë me backend-in
-app.use(express.json()); // Mundëson leximin e të dhënave JSON nga kërkesat
+app.use(cors());
+app.use(express.json());
 
-// Rrugët Kryesore
-app.use('/api/patients', patientRoutes);
+// Rrugët kryesore
+app.use("/api/auth", authRoutes);
+app.use("/api/patients", patientRoutes);
+app.use("/api/users", userRoutes);
 
-// Nisja e serverit
-app.listen(PORT, () => {
-    console.log(`Serveri i klinikës po kuron në http://localhost:${PORT}`);
+// Testimi i serverit
+app.get("/", (req, res) => {
+  res.send("Backend i klinikës është duke funksionuar!");
 });
+
+// Testimi i lidhjes me PostgreSQL
+app.get("/test-db", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+    res.status(200).json({
+      message: "Lidhja me PostgreSQL u realizua me sukses!",
+      time: result.rows[0].now
+    });
+  } catch (error) {
+    console.error("Gabim në databazë:", error);
+    res.status(500).json({
+      message: "Lidhja me databazën dështoi!"
+    });
+  }
+});
+
+export default app;

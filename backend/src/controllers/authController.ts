@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -86,6 +85,68 @@ export const login = async (req: Request, res: Response) => {
 
   } catch (error) {
     console.error("Gabim gjate Login-it:", error);
+
+    return res.status(500).json({
+      message: "Gabim ne server!"
+    });
+  }
+};
+
+export const register = async (req: Request, res: Response) => {
+  try {
+    const { first_name, last_name, email, password } = req.body;
+
+    // 1. Kontrollimi i te dhenave
+    if (!first_name || !last_name || !email || !password) {
+      return res.status(400).json({
+        message: "Emri, mbiemri, email-i dhe fjalekalimi jane te detyrueshem!"
+      });
+    }
+
+    // 2. Kontrollo nese email-i ekziston tashme
+    const existingUser = await pool.query(
+      "SELECT id FROM users WHERE LOWER(email) = LOWER($1)",
+      [email.trim()]
+    );
+
+    if (existingUser.rows.length > 0) {
+      return res.status(409).json({
+        message: "Ky email eshte i regjistruar tashme!"
+      });
+    }
+
+    // 3. Merr ID-ne e rolit 'Pacient'
+    const roleResult = await pool.query(
+      "SELECT id FROM roles WHERE name = 'Pacient' LIMIT 1"
+    );
+
+    if (roleResult.rows.length === 0) {
+      return res.status(500).json({
+        message: "Roli 'Pacient' nuk u gjet ne databaze!"
+      });
+    }
+
+    const patientRoleId = roleResult.rows[0].id;
+
+    // 4. Enkripto fjalekalimin me bcrypt
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    // 5. Ruaj perdoruesin e ri ne databaze
+    const newUser = await pool.query(
+      `INSERT INTO users (first_name, last_name, email, password_hash, role_id)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, first_name, last_name, email`,
+      [first_name.trim(), last_name.trim(), email.trim(), passwordHash, patientRoleId]
+    );
+
+    return res.status(201).json({
+      message: "Regjistrimi u krye me sukses!",
+      user: newUser.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Gabim gjate regjistrimit:", error);
 
     return res.status(500).json({
       message: "Gabim ne server!"
