@@ -1,7 +1,7 @@
-.clinic-layout {
+﻿.clinic-layout {
   display: flex;
   min-height: 100vh;
-  background: #f4f7fb;
+  background: #f5f7fb;
 }
 
 .main-content {
@@ -13,6 +13,14 @@
 
 .page-content {
   flex: 1;
+  min-width: 0;
   padding: 30px;
   overflow-y: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .page-content {
+    padding: 20px 15px;
+  }
 }
