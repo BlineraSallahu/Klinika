@@ -1,43 +1,50 @@
-.header {
+﻿.header {
   min-height: 85px;
   background: #ffffff;
-  border-bottom: 1px solid #e5eaf0;
+  border-bottom: 1px solid #e8edf4;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   padding: 15px 30px;
   box-sizing: border-box;
 }
 
 .header-left h2 {
   margin: 0 0 5px;
-  color: #1e293b;
+  color: #172b4d;
   font-size: 20px;
   font-weight: 700;
 }
 
 .header-left p {
   margin: 0;
-  color: #94a3b8;
+  color: #8795a8;
   font-size: 13px;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 22px;
 }
 
 .notification-btn {
   position: relative;
   border: none;
-  background: #f8fafc;
-  color: #64748b;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  background: #f3f6fb;
+  color: #526581;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   font-size: 17px;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.notification-btn:hover {
+  background: #e8f0ff;
+  color: #2563eb;
 }
 
 .notification-dot {
@@ -59,7 +66,8 @@
 .user-avatar {
   width: 42px;
   height: 42px;
-  background: #dbeafe;
+  flex-shrink: 0;
+  background: #e8f0ff;
   color: #2563eb;
   border-radius: 50%;
   display: flex;
@@ -75,11 +83,25 @@
 }
 
 .user-info strong {
-  color: #1e293b;
+  color: #172b4d;
   font-size: 13px;
 }
 
 .user-info span {
-  color: #94a3b8;
+  color: #8795a8;
   font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 15px;
+  }
+
+  .header-right {
+    gap: 12px;
+  }
+
+  .user-info {
+    display: none;
+  }
 }
