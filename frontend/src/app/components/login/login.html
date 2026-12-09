@@ -37,7 +37,9 @@
         {{ errorMessage }}
       </p>
 
-      <button type="submit">Kyçu</button>
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Duke u kyçur...' : 'Kyçu' }}
+      </button>
 
     </form>
 

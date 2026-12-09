@@ -8,7 +8,8 @@ const patientController = new PatientController();
 
 // Kërkon që përdoruesi të jetë i kyçur (të ketë JWT Token)
 router.get('/', verifyToken, patientController.getPatients);
-router.post('/', verifyToken, patientController.addPatient);
+router.get('/:id', verifyToken, patientController.getPatient);
+router.post('/', verifyToken, authorizeRoles('Administrator', 'Recepsioniste', 'Doktor'), patientController.addPatient);
 router.put('/:id', verifyToken, authorizeRoles('Administrator', 'Recepsioniste'), patientController.updatePatient);
 router.delete('/:id', verifyToken, authorizeRoles('Administrator', 'Recepsioniste'), patientController.deletePatient);
 
