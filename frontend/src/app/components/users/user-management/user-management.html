@@ -1,16 +1,9 @@
-
-<div class="users-page">
-
+﻿<div class="users-page">
   <div class="page-header">
     <div>
       <h1>Menaxhimi i Përdoruesve</h1>
       <p>Menaxhoni përdoruesit dhe rolet e tyre në klinikë.</p>
     </div>
-
-    <button class="add-button" (click)="openAddForm()">
-      <i class="fa-solid fa-plus"></i>
-      Shto Përdorues
-    </button>
   </div>
 
   <div class="stats-grid">
@@ -23,10 +16,10 @@
     </div>
 
     <div class="stat-card">
-      <i class="fa-solid fa-user-check"></i>
+      <i class="fa-solid fa-user-doctor"></i>
       <div>
-        <span>Përdorues aktivë</span>
-        <h2>{{ users.length }}</h2>
+        <span>Gjithsej mjekë</span>
+        <h2>{{ doctorCount }}</h2>
       </div>
     </div>
 
@@ -40,24 +33,24 @@
   </div>
 
   <section class="users-panel">
-
     <div class="panel-header">
       <h2>Lista e Përdoruesve</h2>
-
       <input
         type="text"
         placeholder="Kërko sipas emrit ose emailit..."
         [(ngModel)]="searchText">
     </div>
 
-    <div class="table-wrapper">
+    <p *ngIf="loading">Duke i ngarkuar përdoruesit...</p>
+    <p *ngIf="errorMessage" class="empty-message">{{ errorMessage }}</p>
+
+    <div class="table-wrapper" *ngIf="!loading && !errorMessage">
       <table>
         <thead>
           <tr>
             <th>Emri</th>
             <th>Email</th>
             <th>Roli</th>
-            <th>Statusi</th>
             <th>Veprimet</th>
           </tr>
         </thead>
@@ -70,15 +63,11 @@
               <span class="role-badge">{{ user.role }}</span>
             </td>
             <td>
-              <span class="status-badge">{{ user.status }}</span>
-            </td>
-            <td>
               <div class="actions">
-                <button class="edit-button" (click)="editUser(user)" title="Ndrysho">
-                  <i class="fa-solid fa-pen"></i>
-                </button>
-
-                <button class="delete-button" (click)="deleteUser(user.id)" title="Fshij">
+                <button
+                  class="delete-button"
+                  (click)="deleteUser(user.id)"
+                  title="Fshij">
                   <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
@@ -86,77 +75,12 @@
           </tr>
 
           <tr *ngIf="filteredUsers.length === 0">
-            <td colspan="5" class="empty-message">
+            <td colspan="4" class="empty-message">
               Nuk u gjet asnjë përdorues.
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-
   </section>
-
-  <div class="modal-overlay" *ngIf="showForm">
-
-    <div class="user-form">
-
-      <div class="form-header">
-        <h2>{{ editingId !== null ? 'Ndrysho Përdoruesin' : 'Shto Përdorues të Ri' }}</h2>
-
-        <button class="close-button" (click)="closeForm()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form (ngSubmit)="saveUser()">
-
-        <label for="name">Emri dhe mbiemri</label>
-        <input
-          id="name"
-          type="text"
-          name="name"
-          [(ngModel)]="newUser.name"
-          placeholder="Shkruani emrin"
-          required>
-
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          name="email"
-          [(ngModel)]="newUser.email"
-          placeholder="Shkruani emailin"
-          required>
-
-        <label for="role">Roli</label>
-        <select
-          id="role"
-          name="role"
-          [(ngModel)]="newUser.role"
-          required>
-
-          <option value="" disabled>Zgjidhni rolin</option>
-          <option value="Administrator">Administrator</option>
-          <option value="Mjek">Mjek</option>
-          <option value="Recepsionist">Recepsionist</option>
-          <option value="Pacient">Pacient</option>
-
-        </select>
-
-        <div class="form-actions">
-          <button type="button" class="cancel-form" (click)="closeForm()">
-            Anulo
-          </button>
-
-          <button type="submit" class="save-button">
-            Ruaj
-          </button>
-        </div>
-
-      </form>
-
-    </div>
-
-  </div>
-
 </div>
