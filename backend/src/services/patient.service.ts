@@ -148,4 +148,12 @@ export class PatientService {
         }
         return true;
     }
+    async getPatientByUserId(userId: number): Promise<Patient | null> {
+    const result = await pool.query(
+        `${SELECT_PATIENT} WHERE p.user_id = $1`,
+        [userId]
+    );
+
+    return result.rows[0] ?? null;
+}
 }

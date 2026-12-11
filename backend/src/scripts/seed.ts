@@ -9,6 +9,7 @@ const DEMO_EMAILS = [
   "doktor@klinika.com",
   "recepsion@klinika.com",
   "pacient@klinika.com",
+  "nderim@klinika.com",
 ];
 
 async function main() {
