@@ -5,6 +5,7 @@ import pool from "./config/db";
 import authRoutes from "./routes/authRoutes";
 import patientRoutes from "./routes/patientRoutes";
 import userRoutes from "./routes/userRoutes";
+import serviceRoutes from "./routes/serviceRoutes";
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/services", serviceRoutes);
 
 // Testimi i serverit
 app.get("/", (req, res) => {
