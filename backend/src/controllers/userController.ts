@@ -34,7 +34,7 @@ export const getDoctors = async (req: Request, res: Response) => {
          u.email
        FROM users u
        JOIN roles r ON u.role_id = r.id
-       WHERE r.name = 'Doktor'
+      WHERE LOWER(r.name) IN ('doctor', 'doktor')
        ORDER BY u.first_name ASC`
     );
 
