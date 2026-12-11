@@ -1,14 +1,13 @@
-
-import { Component } from '@angular/core';
+﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { UserService, User as ApiUser } from '../../../services/user.service';
 
 interface User {
   id: number;
   name: string;
   email: string;
   role: string;
-  status: string;
 }
 
 @Component({
@@ -18,116 +17,79 @@ interface User {
   templateUrl: './user-management.html',
   styleUrl: './user-management.scss'
 })
-export class UserManagement {
-
+export class UserManagement implements OnInit {
   searchText = '';
-  showForm = false;
-  editingId: number | null = null;
+  users: User[] = [];
+  loading = false;
+  errorMessage = '';
 
-  newUser: User = this.emptyUser();
+  constructor(
+    private userService: UserService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
-  users: User[] = [
-    {
-      id: 1,
-      name: 'Admin Klinika',
-      email: 'admin@klinika.com',
-      role: 'Administrator',
-      status: 'Aktiv'
-    },
-    {
-      id: 2,
-      name: 'Dr. Hoxha',
-      email: 'hoxha@klinika.com',
-      role: 'Mjek',
-      status: 'Aktiv'
-    },
-    {
-      id: 3,
-      name: 'Arta Berisha',
-      email: 'arta@klinika.com',
-      role: 'Recepsionist',
-      status: 'Aktiv'
-    }
-  ];
+  ngOnInit(): void {
+    this.loadUsers();
+  }
 
-  emptyUser(): User {
-    return {
-      id: 0,
-      name: '',
-      email: '',
-      role: '',
-      status: 'Aktiv'
-    };
+  loadUsers(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.userService.getUsers().subscribe({
+      next: (data: ApiUser[]) => {
+        this.users = data.map(user => ({
+          id: user.id,
+          name: `${user.first_name} ${user.last_name}`,
+          email: user.email,
+          role: user.role
+        }));
+
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        this.loading = false;
+        this.errorMessage = error.status === 403
+          ? 'Nuk keni leje për të parë përdoruesit.'
+          : 'Nuk u arrit të merren përdoruesit nga databaza.';
+
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   get filteredUsers(): User[] {
+    const search = this.searchText.toLowerCase();
+
     return this.users.filter(user =>
-      user.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-      user.email.toLowerCase().includes(this.searchText.toLowerCase())
+      user.name.toLowerCase().includes(search) ||
+      user.email.toLowerCase().includes(search)
     );
   }
 
-  openAddForm() {
-    this.newUser = this.emptyUser();
-    this.editingId = null;
-    this.showForm = true;
+  get doctorCount(): number {
+    return this.users.filter(user => user.role === 'Doktor').length;
   }
 
-  editUser(user: User) {
-    this.newUser = { ...user };
-    this.editingId = user.id;
-    this.showForm = true;
-  }
-
-  saveUser() {
-    if (
-      !this.newUser.name.trim() ||
-      !this.newUser.email.trim() ||
-      !this.newUser.role
-    ) {
-      alert('Ju lutem plotësoni të gjitha fushat.');
-      return;
-    }
-
-    const emailExists = this.users.some(user =>
-      user.email.toLowerCase() === this.newUser.email.toLowerCase() &&
-      user.id !== this.editingId
-    );
-
-    if (emailExists) {
-      alert('Ky email ekziston tashmë.');
-      return;
-    }
-
-    if (this.editingId !== null) {
-      this.users = this.users.map(user =>
-        user.id === this.editingId ? { ...this.newUser } : user
-      );
-    } else {
-      const newId = Math.max(0, ...this.users.map(user => user.id)) + 1;
-
-      this.users.push({
-        ...this.newUser,
-        id: newId
-      });
-    }
-
-    this.closeForm();
-  }
-
-  deleteUser(id: number) {
+  deleteUser(id: number): void {
     const confirmed = confirm(
       'A jeni të sigurt që dëshironi ta fshini këtë përdorues?'
     );
 
-    if (confirmed) {
-      this.users = this.users.filter(user => user.id !== id);
+    if (!confirmed) {
+      return;
     }
-  }
 
-  closeForm() {
-    this.showForm = false;
-    this.editingId = null;
-    this.newUser = this.emptyUser();
+    this.userService.deleteUser(id).subscribe({
+      next: () => {
+        this.users = this.users.filter(user => user.id !== id);
+        this.cdr.detectChanges();
+        alert('Përdoruesi u fshi me sukses!');
+      },
+      error: (error) => {
+        alert(error.error?.message || 'Fshirja e përdoruesit dështoi.');
+      }
+    });
   }
 }

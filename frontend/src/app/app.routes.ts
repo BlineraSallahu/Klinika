@@ -28,6 +28,12 @@ export const routes: Routes = [
       {
         path: 'patients',
         loadComponent: () =>
+          import('./components/patients/patient-management/patient-management')
+            .then(m => m.PatientManagement)
+      },
+      {
+        path: 'my-portal',
+        loadComponent: () =>
           import('./components/patients/patients-dashboard/patient-dashboard')
             .then(m => m.PatientDashboard)
       },
@@ -62,3 +68,4 @@ export const routes: Routes = [
     redirectTo: 'login'
   }
 ];
+
