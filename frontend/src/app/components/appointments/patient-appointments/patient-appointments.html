@@ -15,7 +15,6 @@
 
   <div class="appointment-layout">
 
-    <!-- Forma per caktimin e terminit -->
     <section class="panel booking-panel">
 
       <div class="panel-title">
@@ -26,18 +25,18 @@
       <form (ngSubmit)="bookAppointment()">
 
         <div class="form-group">
-          <label for="department">Departamenti</label>
+          <label for="department">Shërbimi</label>
 
           <select
             id="department"
             name="department"
-            [(ngModel)]="selectedDepartment"
+            [(ngModel)]="selectedService"
             required>
 
-            <option value="" disabled>Zgjidh departamentin</option>
+            <option value="" disabled>Zgjidh shërbimin</option>
 
-            <option *ngFor="let department of departments" [value]="department">
-              {{ department }}
+            <option *ngFor="let service of services" [value]="service.id">
+              {{ service.name }}
             </option>
 
           </select>
@@ -54,8 +53,8 @@
 
             <option value="" disabled>Zgjidh mjekun</option>
 
-            <option *ngFor="let doctor of doctors" [value]="doctor">
-              {{ doctor }}
+            <option *ngFor="let doctor of doctors" [value]="doctor.id">
+              Dr. {{ doctor.first_name }} {{ doctor.last_name }}
             </option>
 
           </select>
@@ -108,12 +107,12 @@
 
     </section>
 
-    <!-- Lista e termineve -->
     <section class="panel appointments-panel">
 
       <div class="panel-title">
         <i class="fa-solid fa-calendar-days"></i>
         <h2>Lista e Termineve</h2>
+        <p>Numri i termineve: {{ appointments.length }}</p>
       </div>
 
       <div *ngIf="appointments.length === 0" class="empty-state">
@@ -128,21 +127,21 @@
 
         <div class="appointment-info">
 
-          <h3>{{ appointment.department }}</h3>
+          <h3>{{ appointment.service_name || 'Termin mjekësor' }}</h3>
 
           <p>
             <i class="fa-solid fa-user-doctor"></i>
-            {{ appointment.doctor }}
+            Dr. {{ appointment.doctor_first_name }} {{ appointment.doctor_last_name }}
           </p>
 
           <p>
             <i class="fa-solid fa-calendar"></i>
-            {{ appointment.date }}
+            {{ appointment.appointment_date | date:'dd/MM/yyyy' }}
           </p>
 
           <p>
             <i class="fa-solid fa-clock"></i>
-            {{ appointment.time }}
+            {{ appointment.appointment_date | date:'HH:mm' }}
           </p>
 
           <span class="status-badge">
