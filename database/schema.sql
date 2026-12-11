@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict 05bjalCr4TrsBykhrUscmP0wriULdFNtTu6es5OWcxXbIrceeHHybhhksyA464z
+\restrict rR80fndwyWvRTwR0ek1BaDtJraRIRbZiTSwmGQzrno6cugVUYlltWrZ79nSysDR
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
 
--- Started on 2026-11-14 12:18:10
+-- Started on 2026-12-11 16:08:54
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -20,6 +20,26 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+--
+-- TOC entry 241 (class 1255 OID 16842)
+-- Name: fn_auto_insert_doctor(); Type: FUNCTION; Schema: public; Owner: postgres
+--
+
+CREATE FUNCTION public.fn_auto_insert_doctor() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF NEW.role_id = 2 THEN
+        INSERT INTO public.doctors (user_id, first_name, last_name, email, phone, specialization, license_number)
+        VALUES (NEW.id, NEW.first_name, NEW.last_name, NEW.email, NEW.phone, 'Mjek i Përgjithshëm', 'LIC-00' || NEW.id);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION public.fn_auto_insert_doctor() OWNER TO postgres;
 
 SET default_tablespace = '';
 
@@ -61,7 +81,7 @@ CREATE SEQUENCE public.appointments_id_seq
 ALTER SEQUENCE public.appointments_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5149 (class 0 OID 0)
+-- TOC entry 5132 (class 0 OID 0)
 -- Dependencies: 225
 -- Name: appointments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -79,7 +99,10 @@ CREATE TABLE public.doctors (
     user_id integer,
     specialization character varying(100) NOT NULL,
     license_number character varying(50) NOT NULL,
-    phone character varying(20)
+    phone character varying(20),
+    first_name character varying(30),
+    last_name character varying(30),
+    email character varying(40)
 );
 
 
@@ -102,7 +125,7 @@ CREATE SEQUENCE public.doctors_id_seq
 ALTER SEQUENCE public.doctors_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5150 (class 0 OID 0)
+-- TOC entry 5133 (class 0 OID 0)
 -- Dependencies: 235
 -- Name: doctors_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -144,7 +167,7 @@ CREATE SEQUENCE public.invoices_id_seq
 ALTER SEQUENCE public.invoices_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5151 (class 0 OID 0)
+-- TOC entry 5134 (class 0 OID 0)
 -- Dependencies: 239
 -- Name: invoices_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -188,7 +211,7 @@ CREATE SEQUENCE public.medical_records_id_seq
 ALTER SEQUENCE public.medical_records_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5152 (class 0 OID 0)
+-- TOC entry 5135 (class 0 OID 0)
 -- Dependencies: 227
 -- Name: medical_records_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -209,7 +232,9 @@ CREATE TABLE public.patients (
     gender character varying(10),
     address text,
     blood_group character varying(5),
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    first_name character varying(30),
+    last_name character varying(30)
 );
 
 
@@ -232,7 +257,7 @@ CREATE SEQUENCE public.patients_id_seq
 ALTER SEQUENCE public.patients_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5153 (class 0 OID 0)
+-- TOC entry 5136 (class 0 OID 0)
 -- Dependencies: 223
 -- Name: patients_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -270,7 +295,7 @@ CREATE SEQUENCE public.permissions_id_seq
 ALTER SEQUENCE public.permissions_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5154 (class 0 OID 0)
+-- TOC entry 5137 (class 0 OID 0)
 -- Dependencies: 231
 -- Name: permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -312,7 +337,7 @@ CREATE SEQUENCE public.prescriptions_id_seq
 ALTER SEQUENCE public.prescriptions_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5155 (class 0 OID 0)
+-- TOC entry 5138 (class 0 OID 0)
 -- Dependencies: 237
 -- Name: prescriptions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -350,7 +375,7 @@ CREATE SEQUENCE public.roles_id_seq
 ALTER SEQUENCE public.roles_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5156 (class 0 OID 0)
+-- TOC entry 5139 (class 0 OID 0)
 -- Dependencies: 219
 -- Name: roles_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -391,7 +416,7 @@ CREATE SEQUENCE public.services_id_seq
 ALTER SEQUENCE public.services_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5157 (class 0 OID 0)
+-- TOC entry 5140 (class 0 OID 0)
 -- Dependencies: 229
 -- Name: services_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -430,7 +455,7 @@ CREATE SEQUENCE public.user_permissions_id_seq
 ALTER SEQUENCE public.user_permissions_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5158 (class 0 OID 0)
+-- TOC entry 5141 (class 0 OID 0)
 -- Dependencies: 233
 -- Name: user_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -474,7 +499,7 @@ CREATE SEQUENCE public.users_id_seq
 ALTER SEQUENCE public.users_id_seq OWNER TO postgres;
 
 --
--- TOC entry 5159 (class 0 OID 0)
+-- TOC entry 5142 (class 0 OID 0)
 -- Dependencies: 221
 -- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -483,7 +508,7 @@ ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
 
 
 --
--- TOC entry 4911 (class 2604 OID 16460)
+-- TOC entry 4912 (class 2604 OID 16460)
 -- Name: appointments id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -491,7 +516,7 @@ ALTER TABLE ONLY public.appointments ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
--- TOC entry 4920 (class 2604 OID 16559)
+-- TOC entry 4921 (class 2604 OID 16559)
 -- Name: doctors id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -499,7 +524,7 @@ ALTER TABLE ONLY public.doctors ALTER COLUMN id SET DEFAULT nextval('public.doct
 
 
 --
--- TOC entry 4923 (class 2604 OID 16598)
+-- TOC entry 4924 (class 2604 OID 16598)
 -- Name: invoices id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -507,7 +532,7 @@ ALTER TABLE ONLY public.invoices ALTER COLUMN id SET DEFAULT nextval('public.inv
 
 
 --
--- TOC entry 4914 (class 2604 OID 16483)
+-- TOC entry 4915 (class 2604 OID 16483)
 -- Name: medical_records id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -515,7 +540,7 @@ ALTER TABLE ONLY public.medical_records ALTER COLUMN id SET DEFAULT nextval('pub
 
 
 --
--- TOC entry 4909 (class 2604 OID 16440)
+-- TOC entry 4910 (class 2604 OID 16440)
 -- Name: patients id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -523,7 +548,7 @@ ALTER TABLE ONLY public.patients ALTER COLUMN id SET DEFAULT nextval('public.pat
 
 
 --
--- TOC entry 4918 (class 2604 OID 16523)
+-- TOC entry 4919 (class 2604 OID 16523)
 -- Name: permissions id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -531,7 +556,7 @@ ALTER TABLE ONLY public.permissions ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
--- TOC entry 4921 (class 2604 OID 16576)
+-- TOC entry 4922 (class 2604 OID 16576)
 -- Name: prescriptions id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -539,7 +564,7 @@ ALTER TABLE ONLY public.prescriptions ALTER COLUMN id SET DEFAULT nextval('publi
 
 
 --
--- TOC entry 4906 (class 2604 OID 16389)
+-- TOC entry 4907 (class 2604 OID 16389)
 -- Name: roles id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -547,7 +572,7 @@ ALTER TABLE ONLY public.roles ALTER COLUMN id SET DEFAULT nextval('public.roles_
 
 
 --
--- TOC entry 4916 (class 2604 OID 16510)
+-- TOC entry 4917 (class 2604 OID 16510)
 -- Name: services id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -555,7 +580,7 @@ ALTER TABLE ONLY public.services ALTER COLUMN id SET DEFAULT nextval('public.ser
 
 
 --
--- TOC entry 4919 (class 2604 OID 16534)
+-- TOC entry 4920 (class 2604 OID 16534)
 -- Name: user_permissions id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -563,7 +588,7 @@ ALTER TABLE ONLY public.user_permissions ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
--- TOC entry 4907 (class 2604 OID 16400)
+-- TOC entry 4908 (class 2604 OID 16400)
 -- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -571,229 +596,7 @@ ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_
 
 
 --
--- TOC entry 5129 (class 0 OID 16457)
--- Dependencies: 226
--- Data for Name: appointments; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.appointments (id, patient_id, doctor_id, appointment_date, status, reason, created_at, service_id) FROM stdin;
-\.
-
-
---
--- TOC entry 5139 (class 0 OID 16556)
--- Dependencies: 236
--- Data for Name: doctors; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.doctors (id, user_id, specialization, license_number, phone) FROM stdin;
-\.
-
-
---
--- TOC entry 5143 (class 0 OID 16595)
--- Dependencies: 240
--- Data for Name: invoices; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.invoices (id, patient_id, appointment_id, total_amount, payment_status, issued_date) FROM stdin;
-\.
-
-
---
--- TOC entry 5131 (class 0 OID 16480)
--- Dependencies: 228
--- Data for Name: medical_records; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.medical_records (id, appointment_id, patient_id, doctor_id, diagnosis, prescription, notes, created_at) FROM stdin;
-\.
-
-
---
--- TOC entry 5127 (class 0 OID 16437)
--- Dependencies: 224
--- Data for Name: patients; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.patients (id, user_id, personal_number, date_of_birth, gender, address, blood_group, created_at) FROM stdin;
-\.
-
-
---
--- TOC entry 5135 (class 0 OID 16520)
--- Dependencies: 232
--- Data for Name: permissions; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.permissions (id, permission_name) FROM stdin;
-1	Terminet
-2	Pacientët
-3	Kartela Mjekësore
-4	Faturimi / Financat
-5	Menaxhimi i Përdoruesve
-\.
-
-
---
--- TOC entry 5141 (class 0 OID 16573)
--- Dependencies: 238
--- Data for Name: prescriptions; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.prescriptions (id, patient_id, doctor_id, medication_details, instructions, issued_date) FROM stdin;
-\.
-
-
---
--- TOC entry 5123 (class 0 OID 16386)
--- Dependencies: 220
--- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.roles (id, name) FROM stdin;
-1	Administrator
-2	Doktor
-3	Recepsioniste
-4	Pacient
-\.
-
-
---
--- TOC entry 5133 (class 0 OID 16507)
--- Dependencies: 230
--- Data for Name: services; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.services (id, name, description, price, created_at) FROM stdin;
-\.
-
-
---
--- TOC entry 5137 (class 0 OID 16531)
--- Dependencies: 234
--- Data for Name: user_permissions; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.user_permissions (id, user_id, permission_id) FROM stdin;
-\.
-
-
---
--- TOC entry 5125 (class 0 OID 16397)
--- Dependencies: 222
--- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.users (id, first_name, last_name, email, password_hash, phone, role_id, created_at) FROM stdin;
-1	Admin	Klinika	admin@klinika.com	$2a$10$X7v5V8q2Z9p0w7e9V0v1OeZ8x6c5v4b3n2m1lKjH5g4f3d2s1a0qW	\N	1	2026-11-06 19:13:36.06743
-3	Arben	Krasniqi	doktor@klinika.com	$2a$10$X7v5V8q2Z9p0w7e9V0v1OeZ8x6c5v4b3n2m1lKjH5g4f3d2s1a0qW	+38344111222	2	2026-11-14 12:13:16.745391
-4	Elira	Gashi	recepsion@klinika.com	$2a$10$X7v5V8q2Z9p0w7e9V0v1OeZ8x6c5v4b3n2m1lKjH5g4f3d2s1a0qW	+38344333444	3	2026-11-14 12:13:16.745391
-5	Nderim	Rama	pacient@klinika.com	$2a$10$X7v5V8q2Z9p0w7e9V0v1OeZ8x6c5v4b3n2m1lKjH5g4f3d2s1a0qW	+38344555666	4	2026-11-14 12:13:16.745391
-\.
-
-
---
--- TOC entry 5160 (class 0 OID 0)
--- Dependencies: 225
--- Name: appointments_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.appointments_id_seq', 1, false);
-
-
---
--- TOC entry 5161 (class 0 OID 0)
--- Dependencies: 235
--- Name: doctors_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.doctors_id_seq', 1, false);
-
-
---
--- TOC entry 5162 (class 0 OID 0)
--- Dependencies: 239
--- Name: invoices_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.invoices_id_seq', 1, false);
-
-
---
--- TOC entry 5163 (class 0 OID 0)
--- Dependencies: 227
--- Name: medical_records_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.medical_records_id_seq', 1, false);
-
-
---
--- TOC entry 5164 (class 0 OID 0)
--- Dependencies: 223
--- Name: patients_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.patients_id_seq', 1, false);
-
-
---
--- TOC entry 5165 (class 0 OID 0)
--- Dependencies: 231
--- Name: permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.permissions_id_seq', 5, true);
-
-
---
--- TOC entry 5166 (class 0 OID 0)
--- Dependencies: 237
--- Name: prescriptions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.prescriptions_id_seq', 1, false);
-
-
---
--- TOC entry 5167 (class 0 OID 0)
--- Dependencies: 219
--- Name: roles_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.roles_id_seq', 8, true);
-
-
---
--- TOC entry 5168 (class 0 OID 0)
--- Dependencies: 229
--- Name: services_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.services_id_seq', 1, false);
-
-
---
--- TOC entry 5169 (class 0 OID 0)
--- Dependencies: 233
--- Name: user_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.user_permissions_id_seq', 1, false);
-
-
---
--- TOC entry 5170 (class 0 OID 0)
--- Dependencies: 221
--- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.users_id_seq', 5, true);
-
-
---
--- TOC entry 4939 (class 2606 OID 16468)
+-- TOC entry 4940 (class 2606 OID 16468)
 -- Name: appointments appointments_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -802,7 +605,7 @@ ALTER TABLE ONLY public.appointments
 
 
 --
--- TOC entry 4953 (class 2606 OID 16566)
+-- TOC entry 4957 (class 2606 OID 16566)
 -- Name: doctors doctors_license_number_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -811,7 +614,7 @@ ALTER TABLE ONLY public.doctors
 
 
 --
--- TOC entry 4955 (class 2606 OID 16564)
+-- TOC entry 4959 (class 2606 OID 16564)
 -- Name: doctors doctors_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -820,7 +623,7 @@ ALTER TABLE ONLY public.doctors
 
 
 --
--- TOC entry 4959 (class 2606 OID 16604)
+-- TOC entry 4963 (class 2606 OID 16604)
 -- Name: invoices invoices_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -829,7 +632,7 @@ ALTER TABLE ONLY public.invoices
 
 
 --
--- TOC entry 4941 (class 2606 OID 16490)
+-- TOC entry 4945 (class 2606 OID 16490)
 -- Name: medical_records medical_records_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -838,7 +641,7 @@ ALTER TABLE ONLY public.medical_records
 
 
 --
--- TOC entry 4935 (class 2606 OID 16450)
+-- TOC entry 4936 (class 2606 OID 16450)
 -- Name: patients patients_personal_number_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -847,7 +650,7 @@ ALTER TABLE ONLY public.patients
 
 
 --
--- TOC entry 4937 (class 2606 OID 16448)
+-- TOC entry 4938 (class 2606 OID 16448)
 -- Name: patients patients_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -856,7 +659,7 @@ ALTER TABLE ONLY public.patients
 
 
 --
--- TOC entry 4945 (class 2606 OID 16529)
+-- TOC entry 4949 (class 2606 OID 16529)
 -- Name: permissions permissions_permission_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -865,7 +668,7 @@ ALTER TABLE ONLY public.permissions
 
 
 --
--- TOC entry 4947 (class 2606 OID 16527)
+-- TOC entry 4951 (class 2606 OID 16527)
 -- Name: permissions permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -874,7 +677,7 @@ ALTER TABLE ONLY public.permissions
 
 
 --
--- TOC entry 4957 (class 2606 OID 16583)
+-- TOC entry 4961 (class 2606 OID 16583)
 -- Name: prescriptions prescriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -883,7 +686,7 @@ ALTER TABLE ONLY public.prescriptions
 
 
 --
--- TOC entry 4927 (class 2606 OID 16395)
+-- TOC entry 4928 (class 2606 OID 16395)
 -- Name: roles roles_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -892,7 +695,7 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- TOC entry 4929 (class 2606 OID 16393)
+-- TOC entry 4930 (class 2606 OID 16393)
 -- Name: roles roles_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -901,7 +704,7 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- TOC entry 4943 (class 2606 OID 16518)
+-- TOC entry 4947 (class 2606 OID 16518)
 -- Name: services services_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -910,7 +713,7 @@ ALTER TABLE ONLY public.services
 
 
 --
--- TOC entry 4949 (class 2606 OID 16537)
+-- TOC entry 4953 (class 2606 OID 16537)
 -- Name: user_permissions user_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -919,7 +722,7 @@ ALTER TABLE ONLY public.user_permissions
 
 
 --
--- TOC entry 4951 (class 2606 OID 16539)
+-- TOC entry 4955 (class 2606 OID 16539)
 -- Name: user_permissions user_permissions_user_id_permission_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -928,7 +731,7 @@ ALTER TABLE ONLY public.user_permissions
 
 
 --
--- TOC entry 4931 (class 2606 OID 16412)
+-- TOC entry 4932 (class 2606 OID 16412)
 -- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -937,7 +740,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 4933 (class 2606 OID 16410)
+-- TOC entry 4934 (class 2606 OID 16410)
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -946,7 +749,39 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 4962 (class 2606 OID 16474)
+-- TOC entry 4941 (class 1259 OID 16845)
+-- Name: idx_appointments_doctor_id; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_appointments_doctor_id ON public.appointments USING btree (doctor_id);
+
+
+--
+-- TOC entry 4942 (class 1259 OID 16846)
+-- Name: idx_appointments_patient_id; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_appointments_patient_id ON public.appointments USING btree (patient_id);
+
+
+--
+-- TOC entry 4943 (class 1259 OID 16844)
+-- Name: idx_unique_doctor_appointment; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE UNIQUE INDEX idx_unique_doctor_appointment ON public.appointments USING btree (doctor_id, appointment_date) WHERE ((status)::text <> 'Cancelled'::text);
+
+
+--
+-- TOC entry 4979 (class 2620 OID 16843)
+-- Name: users trg_auto_insert_doctor; Type: TRIGGER; Schema: public; Owner: postgres
+--
+
+CREATE TRIGGER trg_auto_insert_doctor AFTER INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION public.fn_auto_insert_doctor();
+
+
+--
+-- TOC entry 4966 (class 2606 OID 16474)
 -- Name: appointments appointments_doctor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -955,7 +790,7 @@ ALTER TABLE ONLY public.appointments
 
 
 --
--- TOC entry 4963 (class 2606 OID 16469)
+-- TOC entry 4967 (class 2606 OID 16469)
 -- Name: appointments appointments_patient_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -964,7 +799,7 @@ ALTER TABLE ONLY public.appointments
 
 
 --
--- TOC entry 4964 (class 2606 OID 16550)
+-- TOC entry 4968 (class 2606 OID 16550)
 -- Name: appointments appointments_service_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -973,7 +808,7 @@ ALTER TABLE ONLY public.appointments
 
 
 --
--- TOC entry 4970 (class 2606 OID 16567)
+-- TOC entry 4974 (class 2606 OID 16567)
 -- Name: doctors doctors_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -982,7 +817,7 @@ ALTER TABLE ONLY public.doctors
 
 
 --
--- TOC entry 4973 (class 2606 OID 16610)
+-- TOC entry 4977 (class 2606 OID 16610)
 -- Name: invoices invoices_appointment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -991,7 +826,7 @@ ALTER TABLE ONLY public.invoices
 
 
 --
--- TOC entry 4974 (class 2606 OID 16605)
+-- TOC entry 4978 (class 2606 OID 16605)
 -- Name: invoices invoices_patient_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1000,7 +835,7 @@ ALTER TABLE ONLY public.invoices
 
 
 --
--- TOC entry 4965 (class 2606 OID 16491)
+-- TOC entry 4969 (class 2606 OID 16491)
 -- Name: medical_records medical_records_appointment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1009,7 +844,7 @@ ALTER TABLE ONLY public.medical_records
 
 
 --
--- TOC entry 4966 (class 2606 OID 16501)
+-- TOC entry 4970 (class 2606 OID 16501)
 -- Name: medical_records medical_records_doctor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1018,7 +853,7 @@ ALTER TABLE ONLY public.medical_records
 
 
 --
--- TOC entry 4967 (class 2606 OID 16496)
+-- TOC entry 4971 (class 2606 OID 16496)
 -- Name: medical_records medical_records_patient_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1027,7 +862,7 @@ ALTER TABLE ONLY public.medical_records
 
 
 --
--- TOC entry 4961 (class 2606 OID 16451)
+-- TOC entry 4965 (class 2606 OID 16451)
 -- Name: patients patients_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1036,7 +871,7 @@ ALTER TABLE ONLY public.patients
 
 
 --
--- TOC entry 4971 (class 2606 OID 16589)
+-- TOC entry 4975 (class 2606 OID 16589)
 -- Name: prescriptions prescriptions_doctor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1045,7 +880,7 @@ ALTER TABLE ONLY public.prescriptions
 
 
 --
--- TOC entry 4972 (class 2606 OID 16584)
+-- TOC entry 4976 (class 2606 OID 16584)
 -- Name: prescriptions prescriptions_patient_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1054,7 +889,7 @@ ALTER TABLE ONLY public.prescriptions
 
 
 --
--- TOC entry 4968 (class 2606 OID 16545)
+-- TOC entry 4972 (class 2606 OID 16545)
 -- Name: user_permissions user_permissions_permission_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1063,7 +898,7 @@ ALTER TABLE ONLY public.user_permissions
 
 
 --
--- TOC entry 4969 (class 2606 OID 16540)
+-- TOC entry 4973 (class 2606 OID 16540)
 -- Name: user_permissions user_permissions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1072,7 +907,7 @@ ALTER TABLE ONLY public.user_permissions
 
 
 --
--- TOC entry 4960 (class 2606 OID 16413)
+-- TOC entry 4964 (class 2606 OID 16413)
 -- Name: users users_role_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1080,12 +915,11 @@ ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_role_id_fkey FOREIGN KEY (role_id) REFERENCES public.roles(id) ON DELETE RESTRICT;
 
 
--- Completed on 2026-11-14 12:18:10
+-- Completed on 2026-12-11 16:08:55
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 05bjalCr4TrsBykhrUscmP0wriULdFNtTu6es5OWcxXbIrceeHHybhhksyA464z
-
+\unrestrict rR80fndwyWvRTwR0ek1BaDtJraRIRbZiTSwmGQzrno6cugVUYlltWrZ79nSysDR
 
