@@ -2,11 +2,16 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import pool from "./config/db";
+
 import authRoutes from "./routes/authRoutes";
 import patientRoutes from "./routes/patientRoutes";
 import userRoutes from "./routes/userRoutes";
 import serviceRoutes from "./routes/serviceRoutes";
 import appointmentRoutes from "./routes/appointmentRoutes";
+import doctorRoutes from "./routes/doctorRoutes";
+import medicalRecordRoutes from "./routes/medicalRecordRoutes";
+import prescriptionRoutes from "./routes/prescriptionRoutes";
+import invoiceRoutes from "./routes/invoiceRoutes";
 
 dotenv.config();
 
@@ -22,6 +27,10 @@ app.use("/api/patients", patientRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/appointments", appointmentRoutes);
+app.use("/api/doctors", doctorRoutes);
+app.use("/api/medical-records", medicalRecordRoutes);
+app.use("/api/prescriptions", prescriptionRoutes);
+app.use("/api/invoices", invoiceRoutes);
 
 // Testimi i serverit
 app.get("/", (req, res) => {
@@ -45,3 +54,4 @@ app.get("/test-db", async (req, res) => {
 });
 
 export default app;
+

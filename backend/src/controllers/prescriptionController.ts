@@ -1,0 +1,112 @@
+import { Response } from "express";
+import pool from "../config/db";
+import { AuthRequest } from "../middleware/authMiddleware";
+
+export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(
+      `SELECT 
+         pr.id,
+         pr.patient_id,
+         pr.doctor_id,
+         COALESCE(p.first_name || ' ' || p.last_name, 'Pacient #' || pr.patient_id) AS patient,
+         SPLIT_PART(pr.medication_details, ' - ', 1) AS medicine,
+         NULLIF(SPLIT_PART(pr.medication_details, ' - ', 2), '') AS dosage,
+         pr.medication_details,
+         pr.instructions,
+         pr.issued_date,
+         d.first_name AS doctor_first_name,
+         d.last_name AS doctor_last_name
+       FROM prescriptions pr
+       LEFT JOIN patients p ON pr.patient_id = p.id
+       LEFT JOIN doctors d ON pr.doctor_id = d.id
+       ORDER BY pr.issued_date DESC`
+    );
+
+    return res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Gabim gjatë marrjes së recetave:", error);
+    return res.status(500).json({ message: "Gabim në server!" });
+  }
+};
+
+export const addPrescription = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.userId;
+    const { patient_id, patient, medicine, dosage, medication_details, instructions } = req.body;
+
+    let doctorId: number | null = null;
+    if (userId) {
+      const docResult = await pool.query(
+        "SELECT id FROM doctors WHERE user_id = $1 LIMIT 1",
+        [userId]
+      );
+      if (docResult.rows.length > 0) {
+        doctorId = docResult.rows[0].id;
+      }
+    }
+
+    let resolvedPatientId = patient_id ? Number(patient_id) : null;
+    if (!resolvedPatientId && patient) {
+      const patResult = await pool.query(
+        `SELECT id FROM patients 
+         WHERE LOWER(first_name || ' ' || last_name) = LOWER($1) 
+         LIMIT 1`,
+        [patient.trim()]
+      );
+      if (patResult.rows.length > 0) {
+        resolvedPatientId = patResult.rows[0].id;
+      }
+    }
+
+    if (!resolvedPatientId) {
+      return res.status(400).json({
+        message: "Pacienti nuk u gjet! Ju lutem zgjidhni një pacient ekzistues."
+      });
+    }
+
+    const medDetails =
+      medication_details ||
+      (dosage ? `${medicine} - ${dosage}` : medicine);
+
+    if (!medDetails) {
+      return res.status(400).json({
+        message: "Emri i barit (medicine) është i detyrueshëm!"
+      });
+    }
+
+    const insertResult = await pool.query(
+      `INSERT INTO prescriptions (patient_id, doctor_id, medication_details, instructions)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, patient_id, doctor_id, medication_details, instructions, issued_date`,
+      [resolvedPatientId, doctorId, medDetails.trim(), instructions || null]
+    );
+
+    return res.status(201).json({
+      message: "Receta u shtua me sukses!",
+      prescription: insertResult.rows[0]
+    });
+  } catch (error) {
+    console.error("Gabim gjatë shtimit të recetës:", error);
+    return res.status(500).json({ message: "Gabim në server!" });
+  }
+};
+
+export const deletePrescription = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      "DELETE FROM prescriptions WHERE id = $1 RETURNING id",
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Receta nuk u gjet!" });
+    }
+
+    return res.status(200).json({ message: "Receta u fshi me sukses!" });
+  } catch (error) {
+    console.error("Gabim gjatë fshirjes së recetës:", error);
+    return res.status(500).json({ message: "Gabim në server!" });
+  }
+};
