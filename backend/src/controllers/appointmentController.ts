@@ -44,7 +44,7 @@ export class AppointmentController {
     };
 
     // Shton nje termin
-    addAppointment = async (req: AuthRequest, res: Response) => {
+   addAppointment = async (req: AuthRequest, res: Response) => {
     try {
         const userId = req.user?.userId;
 
@@ -114,7 +114,11 @@ export class AppointmentController {
                 return;
             }
 
-            const appointment = await appointmentService.deleteAppointment(id);
+            const appointment = await appointmentService.deleteAppointment(
+               id,
+               req.user?.userId,
+               req.user?.role
+            );
 
             if (!appointment) {
                 res.status(404).json({ message: 'Termini nuk u gjet.' });

@@ -89,15 +89,22 @@ export class AppointmentService {
         return result.rows[0] || null;
     }
 
-    // Fshin nje termin
-    async deleteAppointment(id: number) {
-        const result = await pool.query(
-            'DELETE FROM appointments WHERE id = $1 RETURNING *',
-            [id]
-        );
+   // Fshin nje termin
+async deleteAppointment(id: number, userId?: number, role?: string) {
+    let query = 'DELETE FROM appointments WHERE id = $1';
+    const values: number[] = [id];
 
-        return result.rows[0] || null;
+    if (role === 'Patient') {
+        query += ' AND patient_id = (SELECT id FROM patients WHERE user_id = $2)';
+        values.push(userId!);
     }
+
+    query += ' RETURNING *';
+
+    const result = await pool.query(query, values);
+
+    return result.rows[0] || null;
+}
     async createAppointmentForUser(
     userId: number,
     data: {

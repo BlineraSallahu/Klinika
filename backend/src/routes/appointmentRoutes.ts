@@ -27,7 +27,7 @@ router.put(
 router.delete(
     '/:id',
     verifyToken,
-    authorizeRoles('Admin', 'Receptionist'),
+    authorizeRoles('Admin', 'Receptionist', 'Patient'),
     appointmentController.deleteAppointment
 );
 
