@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+﻿import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import pool from '../config/db';
 import { Patient, PatientInput } from '../models/patient.model';
@@ -39,7 +39,7 @@ export class PatientService {
         try {
             await client.query('BEGIN');
 
-            const role = await client.query("SELECT id FROM roles WHERE name = 'Pacient' LIMIT 1");
+            const role = await client.query("SELECT id FROM roles WHERE name = 'Patient' LIMIT 1");
             if (role.rows.length === 0) {
                 throw new Error("Roli 'Pacient' nuk u gjet ne databaze!");
             }
@@ -157,3 +157,4 @@ export class PatientService {
     return result.rows[0] ?? null;
 }
 }
+
