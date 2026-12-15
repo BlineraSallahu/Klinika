@@ -1,4 +1,4 @@
-
+﻿
 import { Router } from 'express';
 import { AppointmentController } from '../controllers/appointmentController';
 import { verifyToken } from '../middleware/authMiddleware';
@@ -13,22 +13,26 @@ router.get('/:id', verifyToken, appointmentController.getAppointment);
 router.post(
     '/',
     verifyToken,
-    authorizeRoles('Admin', 'Receptionist', 'Doctor', 'Patient'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Doktor', 'Pacient'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Doktor', 'Pacient'),
     appointmentController.addAppointment
 );
 
 router.put(
     '/:id',
     verifyToken,
-    authorizeRoles('Admin', 'Receptionist', 'Doctor'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Doktor'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Doktor'),
     appointmentController.updateAppointment
 );
 
 router.delete(
     '/:id',
     verifyToken,
-    authorizeRoles('Admin', 'Receptionist', 'Patient'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Pacient'),
+    authorizeRoles('Administrator', 'Recepsioniste', 'Pacient'),
     appointmentController.deleteAppointment
 );
 
 export default router;
+

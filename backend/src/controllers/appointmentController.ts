@@ -1,4 +1,4 @@
-
+﻿
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { AppointmentService } from '../services/appointment.service';
@@ -44,38 +44,39 @@ export class AppointmentController {
     };
 
     // Shton nje termin
-   addAppointment = async (req: AuthRequest, res: Response) => {
-    try {
-        const userId = req.user?.userId;
+    addAppointment = async (req: AuthRequest, res: Response) => {
+        try {
+            const userId = req.user?.userId;
 
-        if (!userId) {
-            res.status(401).json({ message: 'Duhet te kyçeni.' });
-            return;
-        }
+            if (!userId) {
+                res.status(401).json({ message: 'Duhet te kyçeni.' });
+                return;
+            }
 
-        const { doctor_id, appointment_date, service_id, reason } = req.body;
+            const { doctor_id, appointment_date, service_id, reason } = req.body;
 
-        if (!doctor_id || !appointment_date) {
-            res.status(400).json({
-                message: 'Doktori dhe data e terminit jane te detyrueshme.'
+            if (!doctor_id || !appointment_date) {
+                res.status(400).json({
+                    message: 'Doktori dhe data e terminit jane te detyrueshme.'
+                });
+                return;
+            }
+
+            const appointment = await appointmentService.createAppointmentForUser(
+                userId,
+                { doctor_id, appointment_date, service_id, reason }
+            );
+
+            res.status(201).json({
+                message: 'Termini u shtua me sukses.',
+                appointment
             });
-            return;
+        } catch (error) {
+            console.error('Gabim gjate shtimit te terminit:', error);
+            res.status(500).json({ message: 'Gabim gjate shtimit te terminit.' });
         }
+    };
 
-        const appointment = await appointmentService.createAppointmentForUser(
-            userId,
-            { doctor_id, appointment_date, service_id, reason }
-        );
-
-        res.status(201).json({
-            message: 'Termini u shtua me sukses.',
-            appointment
-        });
-    } catch (error) {
-        console.error('Gabim gjate shtimit te terminit:', error);
-        res.status(500).json({ message: 'Gabim gjate shtimit te terminit.' });
-    }
-};
     // Perditeson nje termin
     updateAppointment = async (req: AuthRequest, res: Response) => {
         try {
@@ -115,9 +116,9 @@ export class AppointmentController {
             }
 
             const appointment = await appointmentService.deleteAppointment(
-               id,
-               req.user?.userId,
-               req.user?.role
+                id,
+                req.user?.userId,
+                req.user?.role
             );
 
             if (!appointment) {
