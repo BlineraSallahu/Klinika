@@ -1,4 +1,4 @@
-
+﻿
 <aside class="sidebar">
 
   <div class="sidebar-logo">
@@ -25,9 +25,13 @@
       <span>Përdoruesit</span>
     </a>
 
-    <a routerLink="/doctors" routerLinkActive="active">
+        <a routerLink="/doctors" routerLinkActive="active">
       <i class="fa-solid fa-user-doctor"></i>
       <span>Mjekët</span>
+    </a>
+<a *ngIf="isAdmin" routerLink="/doctor-management" routerLinkActive="active">
+      <i class="fa-solid fa-user-doctor"></i>
+      <span>Menaxhimi i Mjekëve</span>
     </a>
 
     <a routerLink="/patients" routerLinkActive="active">
@@ -54,4 +58,7 @@
   </div>
 
 </aside>
+
+
+
 

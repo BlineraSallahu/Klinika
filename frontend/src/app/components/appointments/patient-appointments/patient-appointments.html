@@ -1,4 +1,4 @@
-
+﻿
 <div class="appointments-page">
 
   <div class="page-header">
@@ -53,7 +53,7 @@
 
             <option value="" disabled>Zgjidh mjekun</option>
 
-            <option *ngFor="let doctor of doctors" [value]="doctor.id">
+            <option *ngFor="let doctor of doctors" [value]="doctor.user_id">
               Dr. {{ doctor.first_name }} {{ doctor.last_name }}
             </option>
 
@@ -167,3 +167,4 @@
   </div>
 
 </div>
+

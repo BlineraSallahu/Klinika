@@ -50,6 +50,12 @@ export const routes: Routes = [
             .then(m => m.UserManagement)
       },
       {
+        path: 'doctor-management',
+        loadComponent: () =>
+          import('./components/doctors/doctor-management/doctor-management')
+            .then(m => m.DoctorManagement)
+      },
+      {
         path: 'doctors',
         loadComponent: () =>
           import('./components/doctors/doctor-dashboard/doctor-dashboard')
@@ -68,4 +74,6 @@ export const routes: Routes = [
     redirectTo: 'login'
   }
 ];
+
+
 
