@@ -40,11 +40,17 @@
             <td>{{ prescription.instructions }}</td>
           </tr>
 
-          <tr *ngIf="prescriptions.length === 0">
-            <td colspan="5" class="empty-message">
-              Nuk ka receta të regjistruara.
-            </td>
-          </tr>
+          <tr *ngIf="loading">
+  <td colspan="5" class="empty-message">
+    Duke u ngarkuar recetat...
+  </td>
+</tr>
+
+      <tr *ngIf="!loading && prescriptions.length === 0">
+      <td colspan="5" class="empty-message">
+         Nuk ka receta të regjistruara.
+       </td>
+      </tr>
         </tbody>
       </table>
     </div>

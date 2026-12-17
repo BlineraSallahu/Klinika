@@ -1,38 +1,39 @@
 
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Prescription {
+  id: number;
+  patient_id: number;
+  doctor_id: number | null;
   patient: string;
   medicine: string;
-  dosage: string;
-  instructions: string;
+  dosage: string | null;
+  medication_details: string;
+  instructions: string | null;
+  issued_date: string;
+  doctor_first_name?: string;
+  doctor_last_name?: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class PrescriptionService {
+  private apiUrl = '/api/prescriptions';
 
-  prescriptions: Prescription[] = [
-    {
-      patient: 'Nderim Rama',
-      medicine: 'Amoxicillin',
-      dosage: '500mg',
-      instructions: 'Sipas udhëzimit të mjekut'
-    },
-    {
-      patient: 'Elira Gashi',
-      medicine: 'Ibuprofen',
-      dosage: '400mg',
-      instructions: 'Sipas udhëzimit të mjekut'
-    }
-  ];
+  constructor(private http: HttpClient) {}
 
-  addPrescription(prescription: Prescription) {
-    this.prescriptions.push(prescription);
+  getPrescriptions(): Observable<Prescription[]> {
+    return this.http.get<Prescription[]>(this.apiUrl);
   }
 
-  getPrescriptions() {
-    return this.prescriptions;
+  addPrescription(prescription: Partial<Prescription>): Observable<any> {
+    return this.http.post(this.apiUrl, prescription);
+  }
+
+  deletePrescription(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
   }
 }

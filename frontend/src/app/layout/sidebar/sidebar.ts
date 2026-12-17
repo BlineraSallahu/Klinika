@@ -18,11 +18,19 @@ export class Sidebar {
   }
 
   get isAdmin(): boolean {
-    return this.userRole === 'Admin' || this.userRole === 'Administrator';
+    return ['Admin', 'Administrator'].includes(this.userRole);
   }
 
   get isDoctor(): boolean {
-    return this.userRole === 'Doctor' || this.userRole === 'Doktor';
+    return ['Doctor', 'Doktor'].includes(this.userRole);
+  }
+
+  get isReceptionist(): boolean {
+    return ['Receptionist', 'Recepsioniste'].includes(this.userRole);
+  }
+
+  get isPatient(): boolean {
+    return ['Patient', 'Pacient'].includes(this.userRole);
   }
 
   logout(event: Event) {

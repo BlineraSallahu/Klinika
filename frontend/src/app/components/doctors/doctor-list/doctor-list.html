@@ -1,0 +1,40 @@
+<div class="doctors-page">
+  <div class="page-header">
+    <div>
+      <h1>Mjekët tanë</h1>
+      <p>Shiko mjekët dhe specializimet e tyre.</p>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Duke u ngarkuar mjekët...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+    <button (click)="loadDoctors()">Provo përsëri</button>
+  </div>
+
+  <div *ngIf="!loading && !errorMessage && doctors.length === 0"
+       class="message">
+    Ende nuk ka mjekë të regjistruar.
+  </div>
+
+  <div class="doctors-grid" *ngIf="!loading && doctors.length > 0">
+    <div class="doctor-card" *ngFor="let doctor of doctors">
+      <div class="doctor-avatar">
+        <span>{{ doctor.first_name.charAt(0) }}{{ doctor.last_name.charAt(0) }}</span>
+      </div>
+
+      <div class="doctor-info">
+        <h3>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h3>
+        <p class="specialization">{{ doctor.specialization }}</p>
+        <p *ngIf="doctor.email">{{ doctor.email }}</p>
+        <p *ngIf="doctor.phone">{{ doctor.phone }}</p>
+        <p *ngIf="doctor.license_number">
+          Licenca: {{ doctor.license_number }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

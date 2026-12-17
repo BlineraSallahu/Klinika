@@ -1,7 +1,7 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PrescriptionService } from '../../../services/prescription';
+import { PrescriptionService, Prescription } from '../../../services/prescription';
 
 @Component({
   selector: 'app-prescriptions',
@@ -10,12 +10,24 @@ import { PrescriptionService } from '../../../services/prescription';
   templateUrl: './prescriptions.html',
   styleUrl: './prescriptions.scss'
 })
-export class Prescriptions {
+export class Prescriptions implements OnInit {
+
+  prescriptions: Prescription[] = [];
+  loading = true;
 
   constructor(private prescriptionService: PrescriptionService) {}
 
-  get prescriptions() {
-    return this.prescriptionService.getPrescriptions();
+  ngOnInit(): void {
+    this.prescriptionService.getPrescriptions().subscribe({
+      next: (data) => {
+        this.prescriptions = data;
+         this.loading = false;
+      },
+      error: (error) => {
+        console.error('Gabim gjatë marrjes së recetave:', error);
+        this.prescriptions = [];
+         this.loading = false;
+      }
+    });
   }
-
 }

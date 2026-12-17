@@ -1,8 +1,8 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PrescriptionService } from '../../../services/prescription';
+import { PrescriptionService, Prescription } from '../../../services/prescription';
 
 @Component({
   selector: 'app-doctor-dashboard',
@@ -11,9 +11,22 @@ import { PrescriptionService } from '../../../services/prescription';
   templateUrl: './doctor-dashboard.html',
   styleUrl: './doctor-dashboard.scss'
 })
-export class DoctorDashboard {
+export class DoctorDashboard implements OnInit {
 
   constructor(private prescriptionService: PrescriptionService) {}
+  prescriptions: Prescription[] = [];
+
+ngOnInit(): void {
+  this.prescriptionService.getPrescriptions().subscribe({
+    next: (data) => {
+      this.prescriptions = data;
+    },
+    error: (error) => {
+      console.error('Gabim gjatë marrjes së recetave:', error);
+      this.prescriptions = [];
+    }
+  });
+}
 
   appointments = [
     {
@@ -44,11 +57,7 @@ export class DoctorDashboard {
     { name: 'Arben Krasniqi', age: 45 },
     { name: 'Blerta Berisha', age: 31 }
   ];
-
-  get prescriptions() {
-    return this.prescriptionService.getPrescriptions();
-  }
-
+  
   showPrescriptionForm = false;
   showPatientSearch = false;
 

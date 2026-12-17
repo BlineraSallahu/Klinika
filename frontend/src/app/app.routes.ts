@@ -56,11 +56,17 @@ export const routes: Routes = [
             .then(m => m.DoctorManagement)
       },
       {
-        path: 'doctors',
-        loadComponent: () =>
-          import('./components/doctors/doctor-dashboard/doctor-dashboard')
-            .then(m => m.DoctorDashboard)
-      },
+  path: 'doctors',
+  loadComponent: () =>
+    import('./components/doctors/doctor-list/doctor-list')
+      .then(m => m.DoctorList)
+},
+{
+  path: 'doctor-portal',
+  loadComponent: () =>
+    import('./components/doctors/doctor-dashboard/doctor-dashboard')
+      .then(m => m.DoctorDashboard)
+},
       {
         path: 'prescriptions',
         loadComponent: () =>

@@ -1,5 +1,4 @@
-﻿
-<aside class="sidebar">
+﻿<aside class="sidebar">
 
   <div class="sidebar-logo">
     <div class="logo-icon">
@@ -15,39 +14,52 @@
   <div class="sidebar-menu">
     <p class="menu-title">MENU KRYESORE</p>
 
+    <!-- Dashboard për të gjithë -->
     <a routerLink="/dashboard" routerLinkActive="active">
       <i class="fa-solid fa-chart-pie"></i>
       <span>Dashboard</span>
     </a>
 
-    <a routerLink="/users" routerLinkActive="active">
+    <!-- Vetëm Admin -->
+    <a *ngIf="isAdmin" routerLink="/users" routerLinkActive="active">
       <i class="fa-solid fa-users"></i>
       <span>Përdoruesit</span>
     </a>
 
-        <a routerLink="/doctors" routerLinkActive="active">
+    <!-- Admin, Recepsionist dhe Pacient -->
+    <a *ngIf="isAdmin || isReceptionist || isPatient"
+       routerLink="/doctors" routerLinkActive="active">
       <i class="fa-solid fa-user-doctor"></i>
       <span>Mjekët</span>
     </a>
-<a *ngIf="isAdmin" routerLink="/doctor-management" routerLinkActive="active">
+
+    <!-- Vetëm Admin -->
+    <a *ngIf="isAdmin"
+       routerLink="/doctor-management" routerLinkActive="active">
       <i class="fa-solid fa-user-doctor"></i>
       <span>Menaxhimi i Mjekëve</span>
     </a>
 
-    <a routerLink="/patients" routerLinkActive="active">
+    <!-- Admin, Mjek dhe Recepsionist -->
+    <a *ngIf="isAdmin || isDoctor || isReceptionist"
+       routerLink="/patients" routerLinkActive="active">
       <i class="fa-solid fa-hospital-user"></i>
       <span>Pacientët</span>
     </a>
 
+    <!-- Të gjithë -->
     <a routerLink="/appointments" routerLinkActive="active">
       <i class="fa-solid fa-calendar-check"></i>
       <span>Terminet</span>
     </a>
 
-    <a routerLink="/prescriptions" routerLinkActive="active">
+    <!-- Admin dhe Mjek -->
+    <a *ngIf="isAdmin || isDoctor || isPatient"
+       routerLink="/prescriptions" routerLinkActive="active">
       <i class="fa-solid fa-prescription"></i>
       <span>Recetat</span>
     </a>
+
   </div>
 
   <div class="sidebar-footer">
@@ -58,7 +70,6 @@
   </div>
 
 </aside>
-
 
 
 
