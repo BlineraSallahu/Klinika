@@ -7,12 +7,22 @@
       <p>Lista e recetave të regjistruara në klinikë</p>
     </div>
 
-    <div class="total-badge">
-      {{ prescriptions.length }} Receta
+    <div class="header-actions">
+      <div class="total-badge">
+        {{ prescriptions.length }} Receta
+      </div>
+
+      <button
+        *ngIf="canAddPrescription"
+        class="add-button"
+        (click)="openForm()">
+        + Shto recetë
+      </button>
     </div>
   </div>
 
   <div class="prescriptions-card">
+
     <div class="table-header">
       <h2>Lista e recetave</h2>
     </div>
@@ -41,18 +51,91 @@
           </tr>
 
           <tr *ngIf="loading">
-  <td colspan="5" class="empty-message">
-    Duke u ngarkuar recetat...
-  </td>
-</tr>
+            <td colspan="5" class="empty-message">
+              Duke u ngarkuar recetat...
+            </td>
+          </tr>
 
-      <tr *ngIf="!loading && prescriptions.length === 0">
-      <td colspan="5" class="empty-message">
-         Nuk ka receta të regjistruara.
-       </td>
-      </tr>
+          <tr *ngIf="!loading && prescriptions.length === 0">
+            <td colspan="5" class="empty-message">
+              Nuk ka receta të regjistruara.
+            </td>
+          </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- Formulari për shtimin e recetës -->
+  <div class="modal-overlay" *ngIf="showForm">
+    <div class="prescription-modal">
+
+      <div class="modal-header">
+        <h2>Shto recetë të re</h2>
+        <button type="button" class="close-button" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="savePrescription()">
+
+        <label>Pacienti</label>
+        <select
+          name="patient"
+          [(ngModel)]="selectedPatientId"
+          required>
+          <option [ngValue]="null">Zgjedh pacientin</option>
+          <option
+            *ngFor="let patient of patients"
+            [ngValue]="patient.id">
+            {{ patient.emri }} {{ patient.mbiemri }}
+          </option>
+        </select>
+
+        <p *ngIf="patientsLoading">Duke u ngarkuar pacientët...</p>
+        <p *ngIf="!patientsLoading && patients.length === 0">
+          Nuk ka pacientë të regjistruar.
+        </p>
+
+        <label>Medikamenti</label>
+        <input
+          type="text"
+          name="medicine"
+          [(ngModel)]="medicine"
+          placeholder="Shkruaj emrin e medikamentit"
+          required>
+
+        <label>Doza</label>
+        <input
+          type="text"
+          name="dosage"
+          [(ngModel)]="dosage"
+          placeholder="p.sh. 500mg"
+          required>
+
+        <label>Udhëzimet</label>
+        <textarea
+          name="instructions"
+          [(ngModel)]="instructions"
+          placeholder="Udhëzimet për pacientin"
+          required>
+        </textarea>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()">
+            Anulo
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="saving || patientsLoading || patients.length === 0">
+            {{ saving ? 'Duke u ruajtur...' : 'Ruaj recetën' }}
+          </button>
+        </div>
+
+      </form>
     </div>
   </div>
 
