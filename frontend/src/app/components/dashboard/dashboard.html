@@ -12,6 +12,7 @@
 
   <div class="stats-grid">
 
+    <!-- Pacientët -->
     <div class="stat-card">
       <div class="stat-icon patients-icon">
         <i class="fa-solid fa-hospital-user"></i>
@@ -23,6 +24,7 @@
       </div>
     </div>
 
+    <!-- Mjekët -->
     <div class="stat-card">
       <div class="stat-icon doctors-icon">
         <i class="fa-solid fa-user-doctor"></i>
@@ -34,6 +36,7 @@
       </div>
     </div>
 
+    <!-- Terminet -->
     <div class="stat-card">
       <div class="stat-icon appointments-icon">
         <i class="fa-solid fa-calendar-check"></i>
@@ -45,7 +48,8 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <!-- Përdoruesit: vetëm Administratori -->
+    <div class="stat-card" *ngIf="isAdmin">
       <div class="stat-icon users-icon">
         <i class="fa-solid fa-users"></i>
       </div>
@@ -58,6 +62,7 @@
 
   </div>
 
+  <!-- Terminet e fundit -->
   <div class="appointments-section">
 
     <div class="section-header">
