@@ -1,4 +1,5 @@
-﻿import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+﻿
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService, User as ApiUser } from '../../../services/user.service';
@@ -18,6 +19,7 @@ interface User {
   styleUrl: './user-management.scss'
 })
 export class UserManagement implements OnInit {
+
   searchText = '';
   users: User[] = [];
   loading = false;
@@ -50,6 +52,7 @@ export class UserManagement implements OnInit {
       },
       error: (error) => {
         this.loading = false;
+
         this.errorMessage = error.status === 403
           ? 'Nuk keni leje për të parë përdoruesit.'
           : 'Nuk u arrit të merren përdoruesit nga databaza.';
@@ -69,7 +72,15 @@ export class UserManagement implements OnInit {
   }
 
   get doctorCount(): number {
-    return this.users.filter(user => user.role === 'Doktor').length;
+    return this.users.filter(user =>
+      ['Doctor', 'Doktor'].includes(user.role)
+    ).length;
+  }
+
+  get adminCount(): number {
+    return this.users.filter(user =>
+      ['Admin', 'Administrator'].includes(user.role)
+    ).length;
   }
 
   deleteUser(id: number): void {
