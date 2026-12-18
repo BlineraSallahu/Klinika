@@ -32,22 +32,16 @@ export class PatientService {
     }
 
     // Merr vetem pacientet qe kane termine me mjekun perkates
+   
+    // Merr te gjithe pacientet e klinikes per mjekun
     async getPatientsForDoctor(userId: number): Promise<Patient[]> {
         const result = await pool.query(
-            `${SELECT_PATIENT}
-             INNER JOIN appointments a ON a.patient_id = p.id
-             WHERE a.doctor_id = $1
-             GROUP BY
-                p.id, p.user_id, u.first_name, u.last_name,
-                u.email, u.phone, p.personal_number,
-                p.date_of_birth, p.gender, p.address,
-                p.blood_group, p.created_at
-             ORDER BY p.id ASC`,
-            [userId]
+            `${SELECT_PATIENT} ORDER BY p.id ASC`
         );
 
         return result.rows;
     }
+
 
     async getPatientById(id: string): Promise<Patient | null> {
         const result = await pool.query(

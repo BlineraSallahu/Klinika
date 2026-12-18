@@ -11,6 +11,6 @@ const router = Router();
 
 router.get("/", verifyToken, getAllPrescriptions);
 router.post("/", verifyToken, authorizeRoles("Administrator", "Doktor"), addPrescription);
-router.delete("/:id", verifyToken, authorizeRoles("Administrator", "Doktor"), deletePrescription);
+router.delete("/:id", verifyToken, authorizeRoles("Administrator"), deletePrescription);
 
 export default router;

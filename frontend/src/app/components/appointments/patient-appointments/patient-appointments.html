@@ -337,3 +337,153 @@
 
   </div>
 </div>
+
+<!-- Dritarja për regjistrimin e pacientit -->
+<div
+  *ngIf="isPatientFormOpen"
+  class="modal-overlay"
+  (click)="closePatientForm()"
+>
+  <div
+    class="booking-modal patient-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <div class="modal-header">
+      <div>
+        <h2>Regjistro pacient të ri</h2>
+        <p>Plotësoni të dhënat e pacientit.</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-modal"
+        (click)="closePatientForm()"
+        [disabled]="isSavingPatient"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="savePatient()">
+
+      <div class="form-group">
+        <label for="newPatientFirstName">Emri *</label>
+        <input
+          id="newPatientFirstName"
+          name="newPatientFirstName"
+          type="text"
+          [(ngModel)]="newPatient.emri"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientLastName">Mbiemri *</label>
+        <input
+          id="newPatientLastName"
+          name="newPatientLastName"
+          type="text"
+          [(ngModel)]="newPatient.mbiemri"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientNumber">Numri personal *</label>
+        <input
+          id="newPatientNumber"
+          name="newPatientNumber"
+          type="text"
+          [(ngModel)]="newPatient.personal_number"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientBirth">Data e lindjes *</label>
+        <input
+          id="newPatientBirth"
+          name="newPatientBirth"
+          type="date"
+          [(ngModel)]="newPatient.date_of_birth"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientGender">Gjinia</label>
+        <select
+          id="newPatientGender"
+          name="newPatientGender"
+          [(ngModel)]="newPatient.gender"
+        >
+          <option value="">Zgjidh gjininë</option>
+          <option value="Mashkull">Mashkull</option>
+          <option value="Femër">Femër</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientPhone">Telefoni</label>
+        <input
+          id="newPatientPhone"
+          name="newPatientPhone"
+          type="text"
+          [(ngModel)]="newPatient.telefoni"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientEmail">Email</label>
+        <input
+          id="newPatientEmail"
+          name="newPatientEmail"
+          type="email"
+          [(ngModel)]="newPatient.email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientAddress">Adresa</label>
+        <input
+          id="newPatientAddress"
+          name="newPatientAddress"
+          type="text"
+          [(ngModel)]="newPatient.address"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="newPatientBlood">Grupi i gjakut</label>
+        <input
+          id="newPatientBlood"
+          name="newPatientBlood"
+          type="text"
+          [(ngModel)]="newPatient.blood_group"
+        />
+      </div>
+
+      <div class="modal-buttons">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closePatientForm()"
+          [disabled]="isSavingPatient"
+        >
+          Anulo
+        </button>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isSavingPatient"
+        >
+          {{ isSavingPatient ? 'Duke ruajtur...' : 'Regjistro pacientin' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+

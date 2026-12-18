@@ -21,6 +21,12 @@ import {
 
 import { AuthService } from '../../../services/auth.service';
 
+interface PrescriptionGroup {
+  patient_id: number;
+  patient: string;
+  prescriptions: Prescription[];
+}
+
 @Component({
   selector: 'app-prescriptions',
   standalone: true,
@@ -41,11 +47,34 @@ export class Prescriptions implements OnInit {
   saving = false;
 
   showForm = false;
+  showDetails = false;
+
+  selectedGroup: PrescriptionGroup | null = null;
 
   selectedPatientId: number | null = null;
   medicine = '';
   dosage = '';
   instructions = '';
+
+  get groupedPrescriptions(): PrescriptionGroup[] {
+    const groups = new Map<number, PrescriptionGroup>();
+
+    for (const prescription of this.prescriptions) {
+      const patientId = prescription.patient_id;
+
+      if (!groups.has(patientId)) {
+        groups.set(patientId, {
+          patient_id: patientId,
+          patient: prescription.patient,
+          prescriptions: []
+        });
+      }
+
+      groups.get(patientId)!.prescriptions.push(prescription);
+    }
+
+    return Array.from(groups.values());
+  }
 
   get userRole(): string {
     return this.auth.getUser()?.role || '';
@@ -75,22 +104,27 @@ export class Prescriptions implements OnInit {
 
     this.prescriptionService.getPrescriptions().subscribe({
       next: (data) => {
-        console.log('RECETAT NGA API:', data);
-
         this.prescriptions = data;
         this.loading = false;
-
         this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Gabim gjatë marrjes së recetave:', error);
-
         this.prescriptions = [];
         this.loading = false;
-
         this.cdr.detectChanges();
       }
     });
+  }
+
+  openDetails(group: PrescriptionGroup): void {
+    this.selectedGroup = group;
+    this.showDetails = true;
+  }
+
+  closeDetails(): void {
+    this.showDetails = false;
+    this.selectedGroup = null;
   }
 
   openForm(): void {
@@ -103,15 +137,12 @@ export class Prescriptions implements OnInit {
       next: (data) => {
         this.patients = data;
         this.patientsLoading = false;
-
         this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Gabim gjatë marrjes së pacientëve:', error);
-
         this.patientsLoading = false;
         this.cdr.detectChanges();
-
         alert('Nuk u arrit të merren pacientët!');
       }
     });
@@ -149,10 +180,8 @@ export class Prescriptions implements OnInit {
     }).subscribe({
       next: () => {
         this.saving = false;
-
         this.closeForm();
         this.loadPrescriptions();
-
         alert('Receta u shtua me sukses!');
       },
       error: (error) => {

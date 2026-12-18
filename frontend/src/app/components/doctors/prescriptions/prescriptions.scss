@@ -254,3 +254,93 @@ tbody tr:hover {
     padding: 15px;
   }
 }
+
+/* Numri i medikamenteve */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #eaf1ff;
+  color: #315fbd;
+  font-weight: 700;
+}
+
+/* Butoni për shikimin e recetave */
+.view-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: #edf3ff;
+  color: #3566c5;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.view-button:hover {
+  background: #3566c5;
+  color: #fff;
+}
+
+/* Dritarja e detajeve */
+.details-modal {
+  max-width: 650px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.details-modal .modal-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.medication-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.medication-item {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.medication-item-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: #1e293b;
+}
+
+.medication-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eaf1ff;
+  color: #315fbd;
+  font-weight: 700;
+}
+
+.medication-item p {
+  margin: 8px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.medication-item p b {
+  color: #1e293b;
+}
+

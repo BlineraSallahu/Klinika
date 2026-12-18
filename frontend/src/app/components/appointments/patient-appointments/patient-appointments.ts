@@ -204,6 +204,85 @@ export class PatientAppointments implements OnInit {
     this.isModalOpen = true;
   }
 
+    openPatientForm(): void {
+    this.isPatientFormOpen = true;
+  }
+
+  closePatientForm(): void {
+    if (this.isSavingPatient) return;
+
+    this.isPatientFormOpen = false;
+
+    this.newPatient = {
+      emri: '',
+      mbiemri: '',
+      personal_number: '',
+      date_of_birth: '',
+      gender: '',
+      telefoni: '',
+      address: '',
+      blood_group: '',
+      email: ''
+    };
+  }
+
+  savePatient(): void {
+    const patient = {
+      ...this.newPatient,
+      gender: this.newPatient.gender || undefined,
+      telefoni: this.newPatient.telefoni || undefined,
+      address: this.newPatient.address || undefined,
+      blood_group: this.newPatient.blood_group || undefined,
+      email: this.newPatient.email || undefined
+    };
+
+    if (
+      !patient.emri.trim() ||
+      !patient.mbiemri.trim() ||
+      !patient.personal_number.trim() ||
+      !patient.date_of_birth
+    ) {
+      alert('Ju lutem plotësoni të gjitha fushat e detyrueshme.');
+      return;
+    }
+
+    this.isSavingPatient = true;
+
+    this.patientService.addPatient(patient).subscribe({
+      next: createdPatient => {
+        this.isSavingPatient = false;
+        this.isPatientFormOpen = false;
+
+        this.loadPatients();
+
+        if (createdPatient.id) {
+          this.selectedPatient = String(createdPatient.id);
+        }
+
+        this.newPatient = {
+          emri: '',
+          mbiemri: '',
+          personal_number: '',
+          date_of_birth: '',
+          gender: '',
+          telefoni: '',
+          address: '',
+          blood_group: '',
+          email: ''
+        };
+
+        alert('Pacienti u regjistrua me sukses!');
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        this.isSavingPatient = false;
+        console.error('Gabim gjatë regjistrimit të pacientit:', error);
+        alert(error.error?.message || 'Pacienti nuk u regjistrua.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   closeModal(): void {
     if (this.isSaving) return;
 

@@ -3,18 +3,31 @@ import { Response } from "express";
 import pool from "../config/db";
 import { AuthRequest } from "../middleware/authMiddleware";
 
+
 export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.userId;
     const role = req.user?.role;
 
+    const roleMap: Record<string, string> = {
+      Admin: "Administrator",
+      Doctor: "Doktor",
+      Receptionist: "Recepsioniste",
+      Patient: "Pacient"
+    };
+
+    const normalizedRole = role
+      ? roleMap[role] || role
+      : "";
+
     const allowedRoles = [
-      "Admin", "Administrator",
-      "Doctor", "Doktor",
-      "Patient", "Pacient"
+      "Administrator",
+      "Doktor",
+      "Recepsioniste",
+      "Pacient"
     ];
 
-    if (!role || !allowedRoles.includes(role)) {
+    if (!allowedRoles.includes(normalizedRole)) {
       return res.status(403).json({
         message: "Nuk keni leje për t'i parë recetat!"
       });
@@ -26,7 +39,23 @@ export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const isPatient = role === "Patient" || role === "Pacient";
+    let whereClause = "";
+    let params: number[] = [];
+
+    if (normalizedRole === "Pacient") {
+      whereClause = "WHERE p.user_id = $1";
+      params = [userId];
+    } else if (normalizedRole === "Doktor") {
+      whereClause = `
+        WHERE pr.doctor_id = (
+          SELECT id
+          FROM doctors
+          WHERE user_id = $1
+          LIMIT 1
+        )
+      `;
+      params = [userId];
+    }
 
     const query = `
       SELECT
@@ -48,14 +77,11 @@ export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
       LEFT JOIN patients p ON pr.patient_id = p.id
       LEFT JOIN users u ON p.user_id = u.id
       LEFT JOIN doctors d ON pr.doctor_id = d.id
-      ${isPatient ? "WHERE p.user_id = $1" : ""}
+      ${whereClause}
       ORDER BY pr.issued_date DESC
     `;
 
-    const result = await pool.query(
-      query,
-      isPatient ? [userId] : []
-    );
+    const result = await pool.query(query, params);
 
     return res.status(200).json(result.rows);
 
@@ -66,6 +92,7 @@ export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
     });
   }
 };
+
 
 export const addPrescription = async (req: AuthRequest, res: Response) => {
   try {
