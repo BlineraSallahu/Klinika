@@ -3,168 +3,337 @@
 
   <div class="page-header">
     <div>
-      <h1>Terminet e Mia</h1>
-      <p>Mirë se vini {{ patientName }}! Menaxhoni terminet tuaja mjekësore.</p>
+      <h1>{{ pageTitle }}</h1>
+      <p>
+        Mirë se vini {{ patientName }}!
+        Menaxhoni terminet mjekësore.
+      </p>
     </div>
 
     <span class="page-badge">
       <i class="fa-solid fa-calendar-check"></i>
-      Pacient
+      {{ role }}
     </span>
   </div>
 
-  <div class="appointment-layout">
+  <div class="toolbar">
+    <div>
+      <h2>Lista e Termineve</h2>
+      <p>
+        Gjithsej {{ totalAppointments }} termine
+        në {{ groupedAppointments.length }} grupe.
+      </p>
+    </div>
 
-    <section class="panel booking-panel">
+    <button type="button" class="new-appointment-button" (click)="openModal()">
+      <i class="fa-solid fa-plus"></i>
+      Cakto termin
+    </button>
+  </div>
 
-      <div class="panel-title">
-        <i class="fa-solid fa-calendar-plus"></i>
-        <h2>Cakto Termin të Ri</h2>
-      </div>
+  <section class="appointments-panel">
 
-      <form (ngSubmit)="bookAppointment()">
+    <div *ngIf="groupedAppointments.length === 0" class="empty-state">
+      <i class="fa-regular fa-calendar-xmark"></i>
+      <h3>Nuk ka termine</h3>
+      <p>Terminet e reja do të shfaqen këtu.</p>
+    </div>
 
-        <div class="form-group">
-          <label for="department">Shërbimi</label>
+    <div
+      *ngFor="let group of groupedAppointments"
+      class="group-card"
+    >
 
-          <select
-            id="department"
-            name="department"
-            [(ngModel)]="selectedService"
-            required>
+      <button
+        type="button"
+        class="group-header"
+        (click)="toggleGroup(group.key)"
+      >
+        <div class="group-main-info">
 
-            <option value="" disabled>Zgjidh shërbimin</option>
-
-            <option *ngFor="let service of services" [value]="service.id">
-              {{ service.name }}
-            </option>
-
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="doctor">Mjeku</label>
-
-          <select
-            id="doctor"
-            name="doctor"
-            [(ngModel)]="selectedDoctor"
-            required>
-
-            <option value="" disabled>Zgjidh mjekun</option>
-
-            <option *ngFor="let doctor of doctors" [value]="doctor.user_id">
-              Dr. {{ doctor.first_name }} {{ doctor.last_name }}
-            </option>
-
-          </select>
-        </div>
-
-        <div class="form-row">
-
-          <div class="form-group">
-            <label for="date">Data</label>
-
-            <input
-              type="date"
-              id="date"
-              name="date"
-              [(ngModel)]="selectedDate"
-              [min]="today"
-              required>
+          <div class="group-icon">
+            <i class="fa-solid fa-calendar-day"></i>
           </div>
 
-          <div class="form-group">
-            <label for="time">Ora</label>
+          <div class="group-details">
 
-            <select
-              id="time"
-              name="time"
-              [(ngModel)]="selectedTime"
-              required>
+            <h3 *ngIf="isDoctor || isAdminOrReceptionist">
+              {{ group.patientName }}
+            </h3>
 
-              <option value="" disabled>Zgjidh orën</option>
-              <option value="08:00">08:00</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
-              <option value="11:00">11:00</option>
-              <option value="12:00">12:00</option>
-              <option value="13:00">13:00</option>
-              <option value="14:00">14:00</option>
-              <option value="15:00">15:00</option>
+            <h3 *ngIf="isPatient">
+              {{ group.doctorName }}
+            </h3>
 
-            </select>
+            <p *ngIf="isDoctor || isAdminOrReceptionist">
+              {{ group.doctorName }}
+            </p>
+
+            <p>
+              <i class="fa-regular fa-calendar"></i>
+              {{ group.date | date:'dd/MM/yyyy' }}
+            </p>
+
           </div>
-
         </div>
 
-        <button type="submit" class="submit-button">
-          <i class="fa-solid fa-plus"></i>
-          Cakto Termin
-        </button>
-
-      </form>
-
-    </section>
-
-    <section class="panel appointments-panel">
-
-      <div class="panel-title">
-        <i class="fa-solid fa-calendar-days"></i>
-        <h2>Lista e Termineve</h2>
-        <p>Numri i termineve: {{ appointments.length }}</p>
-      </div>
-
-      <div *ngIf="appointments.length === 0" class="empty-state">
-        <i class="fa-regular fa-calendar-xmark"></i>
-        <h3>Nuk keni termine</h3>
-        <p>Terminet e reja do të shfaqen këtu.</p>
-      </div>
-
-      <div
-        *ngFor="let appointment of appointments"
-        class="appointment-item">
-
-        <div class="appointment-info">
-
-          <h3>{{ appointment.service_name || 'Termin mjekësor' }}</h3>
-
-          <p>
-            <i class="fa-solid fa-user-doctor"></i>
-            Dr. {{ appointment.doctor_first_name }} {{ appointment.doctor_last_name }}
-          </p>
-
-          <p>
-            <i class="fa-solid fa-calendar"></i>
-            {{ appointment.appointment_date | date:'dd/MM/yyyy' }}
-          </p>
-
-          <p>
-            <i class="fa-solid fa-clock"></i>
-            {{ appointment.appointment_date | date:'HH:mm' }}
-          </p>
-
-          <span class="status-badge">
-            {{ appointment.status }}
+        <div class="group-actions">
+          <span class="appointment-count">
+            {{ group.appointments.length }}
+            {{ group.appointments.length === 1 ? 'termin' : 'termine' }}
           </span>
 
+          <i
+            class="fa-solid"
+            [class.fa-chevron-down]="!isGroupExpanded(group.key)"
+            [class.fa-chevron-up]="isGroupExpanded(group.key)"
+          ></i>
         </div>
+      </button>
 
-        <button
-          type="button"
-          class="cancel-button"
-          (click)="cancelAppointment(appointment.id)">
+      <div
+        *ngIf="isGroupExpanded(group.key)"
+        class="group-content"
+      >
 
-          <i class="fa-solid fa-trash"></i>
-          Anulo
+        <div
+          *ngFor="let appointment of group.appointments"
+          class="appointment-item"
+        >
 
-        </button>
+          <div class="appointment-info">
+
+            <h4>
+              {{ appointment.service_name || 'Termin mjekësor' }}
+            </h4>
+
+            <p *ngIf="isPatient">
+              <i class="fa-solid fa-user-doctor"></i>
+              {{ group.doctorName }}
+            </p>
+
+            <p *ngIf="isDoctor || isAdminOrReceptionist">
+              <i class="fa-solid fa-user"></i>
+              {{ group.patientName }}
+            </p>
+
+            <p>
+              <i class="fa-regular fa-clock"></i>
+              {{ appointment.appointment_date | date:'HH:mm' }}
+            </p>
+
+            <span class="status-badge">
+              {{ appointment.status }}
+            </span>
+
+          </div>
+
+          <button
+            *ngIf="canCancel()"
+            type="button"
+            class="cancel-button"
+            (click)="cancelAppointment(appointment.id); $event.stopPropagation()"
+          >
+            <i class="fa-solid fa-trash"></i>
+            Anulo
+          </button>
+
+        </div>
 
       </div>
 
-    </section>
+    </div>
 
-  </div>
+  </section>
 
 </div>
 
+<!-- Dritarja për caktimin e terminit -->
+<div
+  *ngIf="isModalOpen"
+  class="modal-overlay"
+  (click)="closeModal()"
+>
+  <div
+    class="booking-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <div class="modal-header">
+      <div>
+        <h2>Cakto termin të ri</h2>
+        <p>Plotësoni të dhënat e terminit.</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-modal"
+        (click)="closeModal()"
+        [disabled]="isSaving"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form (ngSubmit)="bookAppointment()">
+
+      <!-- Pacienti zgjedh mjekun -->
+      <div class="form-group" *ngIf="isPatient">
+        <label for="doctor">Mjeku</label>
+
+        <select
+          id="doctor"
+          name="doctor"
+          [(ngModel)]="selectedDoctor"
+          required
+        >
+          <option value="" disabled>Zgjidh mjekun</option>
+
+          <option
+            *ngFor="let doctor of doctors"
+            [value]="doctor.user_id"
+          >
+            Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+            - {{ doctor.specialization }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Mjeku dhe administrata zgjedhin pacientin -->
+      <div
+        class="form-group"
+        *ngIf="isDoctor || isAdminOrReceptionist"
+      >
+        <label for="patient">Pacienti</label>
+
+        <button
+          type="button"
+          class="btn-add-patient"
+          (click)="openPatientForm()"
+        >
+          + Shto pacient
+         </button>
+
+        <select
+          id="patient"
+          name="patient"
+          [(ngModel)]="selectedPatient"
+          required
+        >
+          <option value="" disabled>Zgjidh pacientin</option>
+
+          <option
+            *ngFor="let patient of patients"
+            [value]="patient.id"
+          >
+            {{ patient.emri }} {{ patient.mbiemri }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Administrata zgjedh edhe mjekun -->
+      <div
+        class="form-group"
+        *ngIf="isAdminOrReceptionist"
+      >
+        <label for="adminDoctor">Mjeku</label>
+
+        <select
+          id="adminDoctor"
+          name="adminDoctor"
+          [(ngModel)]="selectedDoctor"
+          required
+        >
+          <option value="" disabled>Zgjidh mjekun</option>
+
+          <option
+            *ngFor="let doctor of doctors"
+            [value]="doctor.user_id"
+          >
+            Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="service">Shërbimi</label>
+
+        <select
+          id="service"
+          name="service"
+          [(ngModel)]="selectedService"
+          required
+        >
+          <option value="" disabled>Zgjidh shërbimin</option>
+
+          <option
+            *ngFor="let service of services"
+            [value]="service.id"
+          >
+            {{ service.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="date">Data</label>
+
+          <input
+            type="date"
+            id="date"
+            name="date"
+            [(ngModel)]="selectedDate"
+            [min]="today"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="time">Ora</label>
+
+          <select
+            id="time"
+            name="time"
+            [(ngModel)]="selectedTime"
+            required
+          >
+            <option value="" disabled>Zgjidh orën</option>
+            <option value="08:00">08:00</option>
+            <option value="09:00">09:00</option>
+            <option value="10:00">10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+            <option value="13:00">13:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="modal-buttons">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeModal()"
+          [disabled]="isSaving"
+        >
+          Anulo
+        </button>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isSaving"
+        >
+          <i class="fa-solid fa-calendar-check"></i>
+          {{ isSaving ? 'Duke ruajtur...' : 'Ruaj terminin' }}
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>

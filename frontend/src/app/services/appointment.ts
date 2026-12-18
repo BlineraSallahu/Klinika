@@ -19,18 +19,19 @@ export interface Appointment {
 }
 
 export interface AppointmentInput {
-  doctor_id: number;
+  patient_id?: number;
+  doctor_id?: number;
   appointment_date: string;
   reason?: string;
   service_id?: number | null;
 }
+
 export interface ClinicService {
   id: number;
   name: string;
   description: string;
   price: number;
 }
-
 
 @Injectable({
   providedIn: 'root'
@@ -45,8 +46,9 @@ export class AppointmentService {
   }
 
   getServices(): Observable<ClinicService[]> {
-  return this.http.get<ClinicService[]>('/api/services');
-}
+    return this.http.get<ClinicService[]>('/api/services');
+  }
+
   addAppointment(data: AppointmentInput): Observable<any> {
     return this.http.post(this.apiUrl, data);
   }
@@ -55,4 +57,3 @@ export class AppointmentService {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
 }
-  
