@@ -1,210 +1,274 @@
-
 <div class="patients-page">
 
-  <div class="page-header">
+  <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <div>
-      <h1>Menaxhimi i Pacientëve</h1>
-      <p>Menaxhoni të dhënat e pacientëve të klinikës.</p>
+      <h1 class="text-2xl font-bold text-900 m-0 mb-2">
+        Menaxhimi i Pacientëve
+      </h1>
+      <p class="text-color-secondary m-0">
+        Menaxhoni të dhënat e pacientëve të klinikës.
+      </p>
     </div>
 
-    <button class="add-button" (click)="openAddForm()">
-      <i class="fa-solid fa-plus"></i>
-      Shto Pacient
-    </button>
+    <p-button
+      label="Shto Pacient"
+      icon="pi pi-plus"
+      styleClass="patient-add-button"
+      (onClick)="openAddForm()">
+    </p-button>
   </div>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <i class="fa-solid fa-hospital-user"></i>
-      <div>
-        <span>Gjithsej pacientë</span>
-        <h2>{{ patients.length }}</h2>
+  <!-- STATISTIKAT -->
+  <div class="grid mb-3">
+
+    <div class="col-12 md:col-4">
+      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
+          <i class="pi pi-users text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+          <span class="text-color-secondary text-sm">Gjithsej pacientë</span>
+          <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
+        </div>
       </div>
     </div>
 
-    <div class="stat-card">
-      <i class="fa-solid fa-user-check"></i>
-      <div>
-        <span>Pacientë të regjistruar</span>
-        <h2>{{ patients.length }}</h2>
+    <div class="col-12 md:col-4">
+      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
+          <i class="pi pi-user-check text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+          <span class="text-color-secondary text-sm">Pacientë të regjistruar</span>
+          <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
+        </div>
       </div>
     </div>
 
-    <div class="stat-card">
-      <i class="fa-solid fa-droplet"></i>
-      <div>
-        <span>Me grup gjaku të regjistruar</span>
-        <h2>{{ patients.filter(p => p.blood_group).length }}</h2>
+    <div class="col-12 md:col-4">
+      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
+          <i class="pi pi-heart-fill text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+          <span class="text-color-secondary text-sm">Me grup gjaku të regjistruar</span>
+          <h2 class="text-2xl font-bold m-0 mt-1">
+            {{ patients.filter(p => p.blood_group).length }}
+          </h2>
+        </div>
       </div>
     </div>
+
   </div>
 
-  <section class="patients-panel">
+  <!-- LISTA -->
+  <div class="surface-card border-round shadow-1 p-3">
 
-    <div class="panel-header">
-      <h2>Lista e Pacientëve</h2>
+    <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+      <h2 class="text-lg font-semibold m-0">Lista e Pacientëve</h2>
 
       <input
+        pInputText
         type="text"
-        placeholder="Kërko sipas emrit, emailit ose numrit personal..."
+        class="w-full md:w-20rem"
+        placeholder="Kërko pacientin..."
         [(ngModel)]="searchText">
     </div>
 
-    <div *ngIf="loading" class="message">
+    <div *ngIf="loading" class="text-center p-4 text-color-secondary">
+      <i class="pi pi-spin pi-spinner mr-2"></i>
       Duke i ngarkuar pacientët...
     </div>
 
-    <div *ngIf="errorMessage" class="error-message">
+    <div *ngIf="errorMessage" class="p-3 border-round bg-red-50 text-red-700 mb-3">
       {{ errorMessage }}
-      <button type="button" (click)="loadPatients()">Provo përsëri</button>
+      <p-button
+        label="Provo përsëri"
+        icon="pi pi-refresh"
+        severity="info"
+        [text]="true"
+        (onClick)="loadPatients()">
+      </p-button>
     </div>
 
-    <div class="table-wrapper" *ngIf="!loading && !errorMessage">
-      <table>
-        <thead>
-          <tr>
-            <th>Emri dhe mbiemri</th>
-            <th>Email</th>
-            <th>Telefoni</th>
-            <th>Numri personal</th>
-            <th>Datëlindja</th>
-            <th>Veprimet</th>
-          </tr>
-        </thead>
+    <p-table
+      *ngIf="!loading && !errorMessage"
+      [value]="filteredPatients"
+      [tableStyle]="{'min-width':'50rem'}"
+      responsiveLayout="scroll"
+      [stripedRows]="true"
+      [paginator]="filteredPatients.length > 5"
+      [rows]="5"
+      [rowsPerPageOptions]="[5,10,20]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} deri {last} nga {totalRecords} pacientë">
 
-        <tbody>
-          <tr *ngFor="let patient of filteredPatients">
-            <td>{{ patient.emri }} {{ patient.mbiemri }}</td>
-            <td>{{ patient.email || '—' }}</td>
-            <td>{{ patient.telefoni || '—' }}</td>
-            <td>{{ patient.personal_number }}</td>
-            <td>{{ patient.date_of_birth }}</td>
-            <td>
-              <div class="actions">
-                <button
-                  class="edit-button"
-                  (click)="editPatient(patient)"
-                  title="Ndrysho">
-                  <i class="fa-solid fa-pen"></i>
-                </button>
+      <ng-template #header>
+        <tr>
+          <th>Emri dhe mbiemri</th>
+          <th>Email</th>
+          <th>Telefoni</th>
+          <th>Numri personal</th>
+          <th>Datëlindja</th>
+          <th class="text-center">Veprimet</th>
+        </tr>
+      </ng-template>
 
-                <button
-                  class="delete-button"
-                  (click)="deletePatient(patient.id!)"
-                  title="Fshij">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
+      <ng-template #body let-patient>
+        <tr>
+          <td class="font-semibold">
+            {{ patient.emri }} {{ patient.mbiemri }}
+          </td>
+          <td>{{ patient.email || '—' }}</td>
+          <td>{{ patient.telefoni || '—' }}</td>
+          <td>{{ patient.personal_number }}</td>
+          <td>{{ patient.date_of_birth }}</td>
+          <td>
+            <div class="flex align-items-center justify-content-center gap-2">
+              <p-button
+                icon="pi pi-eye"
+                severity="info"
+                [rounded]="true"
+                [text]="true"
+                ariaLabel="Shiko pacientin"
+                (onClick)="editPatient(patient)">
+              </p-button>
 
-          <tr *ngIf="filteredPatients.length === 0">
-            <td colspan="6" class="empty-message">
-              Nuk u gjet asnjë pacient.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [rounded]="true"
+                [text]="true"
+                ariaLabel="Fshij pacientin"
+                (onClick)="deletePatient(patient.id!)">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
 
-  </section>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="text-center p-4 text-color-secondary">
+            Nuk u gjet asnjë pacient.
+          </td>
+        </tr>
+      </ng-template>
 
-  <div class="modal-overlay" *ngIf="showForm">
-    <div class="patient-form">
+    </p-table>
+  </div>
 
-      <div class="form-header">
-        <h2>{{ editingId !== null ? 'Ndrysho Pacientin' : 'Shto Pacient të Ri' }}</h2>
+  <!-- FORMA -->
+  <p-dialog
+    [header]="editingId !== null ? 'Ndrysho Pacientin' : 'Shto Pacient të Ri'"
+    [(visible)]="showForm"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [style]="{width:'650px',maxWidth:'95vw'}"
+    (onHide)="closeForm()">
 
-        <button class="close-button" type="button" (click)="closeForm()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <form (ngSubmit)="savePatient()">
+      <div class="grid">
+
+        <div class="col-12 md:col-6">
+          <label for="emri" class="block font-semibold mb-2">Emri *</label>
+          <input pInputText id="emri" name="emri" class="w-full"
+            [(ngModel)]="newPatient.emri" required>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="mbiemri" class="block font-semibold mb-2">Mbiemri *</label>
+          <input pInputText id="mbiemri" name="mbiemri" class="w-full"
+            [(ngModel)]="newPatient.mbiemri" required>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="email" class="block font-semibold mb-2">Email</label>
+          <input pInputText id="email" type="email" name="email" class="w-full"
+            [(ngModel)]="newPatient.email">
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="telefoni" class="block font-semibold mb-2">Telefoni</label>
+          <input pInputText id="telefoni" name="telefoni" class="w-full"
+            [(ngModel)]="newPatient.telefoni">
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="personal_number" class="block font-semibold mb-2">
+            Numri personal *
+          </label>
+          <input pInputText id="personal_number" name="personal_number"
+            class="w-full" [(ngModel)]="newPatient.personal_number" required>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="date_of_birth" class="block font-semibold mb-2">
+            Datëlindja *
+          </label>
+          <input pInputText id="date_of_birth" type="date"
+            name="date_of_birth" class="w-full"
+            [(ngModel)]="newPatient.date_of_birth" required>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="gender" class="block font-semibold mb-2">Gjinia</label>
+          <p-select
+            inputId="gender"
+            name="gender"
+            [options]="genderOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Zgjidhni gjininë"
+            class="w-full"
+            [(ngModel)]="newPatient.gender">
+          </p-select>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="blood_group" class="block font-semibold mb-2">
+            Grupi i gjakut
+          </label>
+          <p-select
+            inputId="blood_group"
+            name="blood_group"
+            [options]="bloodGroupOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Zgjidhni grupin"
+            class="w-full"
+            [(ngModel)]="newPatient.blood_group">
+          </p-select>
+        </div>
+
+        <div class="col-12">
+          <label for="address" class="block font-semibold mb-2">Adresa</label>
+          <input pInputText id="address" name="address" class="w-full"
+            [(ngModel)]="newPatient.address">
+        </div>
+
       </div>
 
-      <form (ngSubmit)="savePatient()">
+      <div class="flex justify-content-end gap-2 mt-4">
+        <p-button
+          label="Anulo"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (onClick)="closeForm()">
+        </p-button>
 
-        <div class="form-grid">
-
-          <div>
-            <label for="emri">Emri *</label>
-            <input id="emri" type="text" name="emri"
-              [(ngModel)]="newPatient.emri" required>
-          </div>
-
-          <div>
-            <label for="mbiemri">Mbiemri *</label>
-            <input id="mbiemri" type="text" name="mbiemri"
-              [(ngModel)]="newPatient.mbiemri" required>
-          </div>
-
-          <div>
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email"
-              [(ngModel)]="newPatient.email">
-          </div>
-
-          <div>
-            <label for="telefoni">Telefoni</label>
-            <input id="telefoni" type="text" name="telefoni"
-              [(ngModel)]="newPatient.telefoni">
-          </div>
-
-          <div>
-            <label for="personal_number">Numri personal *</label>
-            <input id="personal_number" type="text" name="personal_number"
-              [(ngModel)]="newPatient.personal_number" required>
-          </div>
-
-          <div>
-            <label for="date_of_birth">Datëlindja *</label>
-            <input id="date_of_birth" type="date" name="date_of_birth"
-              [(ngModel)]="newPatient.date_of_birth" required>
-          </div>
-
-          <div>
-            <label for="gender">Gjinia</label>
-            <select id="gender" name="gender" [(ngModel)]="newPatient.gender">
-              <option value="">Zgjidhni gjininë</option>
-              <option value="Mashkull">Mashkull</option>
-              <option value="Femër">Femër</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="blood_group">Grupi i gjakut</label>
-            <select id="blood_group" name="blood_group"
-              [(ngModel)]="newPatient.blood_group">
-              <option value="">Zgjidhni grupin</option>
-              <option value="A+">A+</option>
-              <option value="A-">A-</option>
-              <option value="B+">B+</option>
-              <option value="B-">B-</option>
-              <option value="AB+">AB+</option>
-              <option value="AB-">AB-</option>
-              <option value="O+">O+</option>
-              <option value="O-">O-</option>
-            </select>
-          </div>
-
-          <div class="full-width">
-            <label for="address">Adresa</label>
-            <input id="address" type="text" name="address"
-              [(ngModel)]="newPatient.address">
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="cancel-form" (click)="closeForm()">
-            Anulo
-          </button>
-
-          <button type="submit" class="save-button">
-            Ruaj
-          </button>
-        </div>
-
-      </form>
-    </div>
-  </div>
+        <p-button
+          label="Ruaj"
+          icon="pi pi-check"
+          styleClass="patient-save-button"
+          type="submit">
+        </p-button>
+      </div>
+    </form>
+  </p-dialog>
 
 </div>

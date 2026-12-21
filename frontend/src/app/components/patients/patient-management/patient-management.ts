@@ -2,12 +2,27 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+
 import { PatientService, Patient } from '../../../services/patient.service';
 
 @Component({
   selector: 'app-patient-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    TableModule,
+    DialogModule,
+    InputTextModule,
+    SelectModule
+  ],
   templateUrl: './patient-management.html',
   styleUrl: './patient-management.scss'
 })
@@ -21,12 +36,28 @@ export class PatientManagement implements OnInit {
   showForm = false;
   editingId: number | null = null;
 
+  genderOptions = [
+    { label: 'Mashkull', value: 'Mashkull' },
+    { label: 'Femër', value: 'Femër' }
+  ];
+
+  bloodGroupOptions = [
+    { label: 'A+', value: 'A+' },
+    { label: 'A-', value: 'A-' },
+    { label: 'B+', value: 'B+' },
+    { label: 'B-', value: 'B-' },
+    { label: 'AB+', value: 'AB+' },
+    { label: 'AB-', value: 'AB-' },
+    { label: 'O+', value: 'O+' },
+    { label: 'O-', value: 'O-' }
+  ];
+
   newPatient: Patient = this.emptyPatient();
 
- constructor(
-  private patientService: PatientService,
-  private cdr: ChangeDetectorRef
-) {}
+  constructor(
+    private patientService: PatientService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadPatients();
@@ -50,18 +81,21 @@ export class PatientManagement implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-   this.patientService.getPatients().subscribe({
-  next: (data) => {
-    console.log('Pacientët e marrë nga databaza:', data);
-    this.patients = data;
-    this.loading = false;
-    this.cdr.detectChanges();
-  },
+    this.patientService.getPatients().subscribe({
+      next: (data) => {
+        console.log('Pacientët e marrë nga databaza:', data);
+        this.patients = data;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
       error: (error) => {
         console.error('Gabim gjatë marrjes së pacientëve:', error);
+
         this.errorMessage = error.error?.message ||
           'Nuk u arrit marrja e pacientëve.';
+
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }

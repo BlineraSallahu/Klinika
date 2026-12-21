@@ -158,12 +158,22 @@ table {
 
 .edit-button,
 .delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 34px;
   height: 34px;
+  padding: 0;
   border: none;
   border-radius: 7px;
+  font-size: 15px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background 0.2s;
+
+  i {
+    display: block;
+    line-height: 1;
+  }
 }
 
 .edit-button {
@@ -352,3 +362,17 @@ table {
     padding: 18px;
   }
 }
+
+:host ::ng-deep .patient-add-button,
+:host ::ng-deep .patient-save-button {
+  background: #1760c5 !important;
+  border-color: #1760c5 !important;
+  color: #ffffff !important;
+}
+
+:host ::ng-deep .patient-add-button:hover,
+:host ::ng-deep .patient-save-button:hover {
+  background: #124da0 !important;
+  border-color: #124da0 !important;
+}
+
