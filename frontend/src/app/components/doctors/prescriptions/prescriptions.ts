@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -8,6 +7,13 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 
 import {
   PrescriptionService,
@@ -30,7 +36,16 @@ interface PrescriptionGroup {
 @Component({
   selector: 'app-prescriptions',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    DialogModule,
+    ButtonModule,
+    SelectModule,
+    InputTextModule,
+    TextareaModule
+  ],
   templateUrl: './prescriptions.html',
   styleUrl: './prescriptions.scss'
 })
@@ -55,6 +70,13 @@ export class Prescriptions implements OnInit {
   medicine = '';
   dosage = '';
   instructions = '';
+
+  get patientOptions() {
+    return this.patients.map(patient => ({
+      label: `${patient.emri} ${patient.mbiemri}`,
+      value: patient.id
+    }));
+  }
 
   get groupedPrescriptions(): PrescriptionGroup[] {
     const groups = new Map<number, PrescriptionGroup>();

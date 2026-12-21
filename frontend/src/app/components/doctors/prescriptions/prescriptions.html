@@ -1,190 +1,244 @@
 
-<div class="prescriptions-page">
+<div class="prescriptions-page p-4">
 
-  <div class="page-header">
+  <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <div>
-      <h1>Recetat</h1>
-      <p>Menaxhimi i recetave për pacientët</p>
+      <h1 class="m-0 text-2xl font-bold">Recetat</h1>
+      <p class="mt-2 mb-0 text-color-secondary">
+        Menaxhimi i recetave për pacientët
+      </p>
     </div>
 
-    <div class="header-actions">
+    <div class="flex align-items-center gap-3 flex-wrap">
       <span class="total-badge">
         {{ prescriptions.length }} Receta
       </span>
 
       <button
         *ngIf="canAddPrescription"
-        class="add-button"
+        pButton
         type="button"
-        (click)="openForm()">
-        + Shto recetë
+        class="flex align-items-center gap-2"
+        (click)="openForm()"
+        [style]="{
+          backgroundColor: '#2563eb',
+          border: 'none',
+          color: '#ffffff',
+          borderRadius: '10px',
+          padding: '12px 18px',
+          fontSize: '13px',
+          fontWeight: '700',
+          cursor: 'pointer'
+        }">
+        <i class="pi pi-plus"></i>
+        <span>Shto recetë</span>
       </button>
     </div>
   </div>
 
   <div class="prescriptions-card">
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Nr.</th>
-            <th>Pacienti</th>
-            <th>Medikamentet</th>
-            <th>Veprimi</th>
-          </tr>
-        </thead>
 
-        <tbody>
-          <tr *ngFor="let group of groupedPrescriptions; let i = index">
-            <td>{{ i + 1 }}</td>
+    <p-table
+      [value]="groupedPrescriptions"
+      [loading]="loading"
+      responsiveLayout="scroll">
 
-            <td class="patient-name">
-              {{ group.patient }}
-            </td>
+      <ng-template #header>
+        <tr>
+          <th>Nr.</th>
+          <th>Pacienti</th>
+          <th>Medikamentet</th>
+          <th>Veprimi</th>
+        </tr>
+      </ng-template>
 
-            <td>
-              <span class="count-badge">
-                {{ group.prescriptions.length }}
-              </span>
-            </td>
+      <ng-template #body let-group let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
 
-            <td>
-              <button
-                type="button"
-                class="view-button"
-                (click)="openDetails(group)"
-                aria-label="Shiko recetat">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </td>
-          </tr>
+          <td class="font-semibold">
+            {{ group.patient }}
+          </td>
 
-          <tr *ngIf="loading">
-            <td colspan="4" class="empty-message">
-              Duke u ngarkuar...
-            </td>
-          </tr>
+          <td>
+            <span class="count-badge">
+              {{ group.prescriptions.length }}
+            </span>
+          </td>
 
-          <tr *ngIf="!loading && groupedPrescriptions.length === 0">
-            <td colspan="4" class="empty-message">
-              Nuk ka receta të regjistruara.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+          <td>
+            <button
+              pButton
+              type="button"
+              class="p-button-rounded p-button-text"
+              (click)="openDetails(group)"
+              aria-label="Shiko medikamentet"
+              [style]="{
+                color: '#2563eb',
+                backgroundColor: '#eaf1ff',
+                border: 'none',
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }">
+              <i class="pi pi-eye" style="font-size: 15px;"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="4" class="text-center p-4">
+            Nuk ka receta të regjistruara.
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
   </div>
-
 </div>
 
 <!-- MODALI PËR SHTIMIN E RECETËS -->
-<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
-  <div class="prescription-modal" (click)="$event.stopPropagation()">
+<p-dialog
+  header="Shto recetë të re"
+  [(visible)]="showForm"
+  [modal]="true"
+  [style]="{ width: '520px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  (onHide)="closeForm()">
 
-    <div class="modal-header">
-      <h2>Shto recetë të re</h2>
-      <button class="close-button" type="button" (click)="closeForm()">×</button>
+  <form (ngSubmit)="savePrescription()" class="flex flex-column gap-3">
+
+    <div class="flex flex-column gap-2">
+      <label for="patient">Pacienti</label>
+
+      <p-select
+        inputId="patient"
+        [options]="patientOptions"
+        [(ngModel)]="selectedPatientId"
+        name="patient"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Zgjidh pacientin"
+        [loading]="patientsLoading"
+        [filter]="true"
+        filterPlaceholder="Kërko pacientin"
+        styleClass="w-full"
+        required>
+      </p-select>
     </div>
 
-    <form (ngSubmit)="savePrescription()">
+    <div class="flex flex-column gap-2">
+      <label for="medicine">Medikamenti</label>
 
-      <div class="form-group">
-        <label>Pacienti</label>
+      <input
+        pInputText
+        id="medicine"
+        type="text"
+        [(ngModel)]="medicine"
+        name="medicine"
+        placeholder="Shkruaj emrin e medikamentit"
+        class="w-full"
+        required>
+    </div>
 
-        <select
-          [(ngModel)]="selectedPatientId"
-          name="patient"
-          required>
-          <option [ngValue]="null">Zgjidh pacientin</option>
-          <option *ngFor="let patient of patients" [ngValue]="patient.id">
-            {{ patient.emri }} {{ patient.mbiemri }}
-          </option>
-        </select>
-      </div>
+    <div class="flex flex-column gap-2">
+      <label for="dosage">Doza</label>
 
-      <div class="form-group">
-        <label>Medikamenti</label>
-        <input
-          type="text"
-          [(ngModel)]="medicine"
-          name="medicine"
-          placeholder="Shkruaj emrin e medikamentit"
-          required>
-      </div>
+      <input
+        pInputText
+        id="dosage"
+        type="text"
+        [(ngModel)]="dosage"
+        name="dosage"
+        placeholder="P.sh. 500mg, 2 herë në ditë"
+        class="w-full"
+        required>
+    </div>
 
-      <div class="form-group">
-        <label>Doza</label>
-        <input
-          type="text"
-          [(ngModel)]="dosage"
-          name="dosage"
-          placeholder="P.sh. 500mg, 2 herë në ditë"
-          required>
-      </div>
+    <div class="flex flex-column gap-2">
+      <label for="instructions">Udhëzimet</label>
 
-      <div class="form-group">
-        <label>Udhëzimet</label>
-        <textarea
-          [(ngModel)]="instructions"
-          name="instructions"
-          placeholder="Shkruaj udhëzimet për pacientin"
-          required>
-        </textarea>
-      </div>
+      <textarea
+        pTextarea
+        id="instructions"
+        [(ngModel)]="instructions"
+        name="instructions"
+        placeholder="Shkruaj udhëzimet për pacientin"
+        rows="4"
+        class="w-full"
+        required>
+      </textarea>
+    </div>
 
-      <div class="modal-actions">
-        <button
-          type="button"
-          class="cancel-button"
-          (click)="closeForm()">
-          Anulo
-        </button>
-
-        <button
-          type="submit"
-          class="save-button"
-          [disabled]="saving">
-          {{ saving ? 'Duke ruajtur...' : 'Ruaj recetën' }}
-        </button>
-      </div>
-
-    </form>
-  </div>
-</div>
-
-<!-- MODALI PËR SHIKIMIN E RECETAVE -->
-<div
-  class="modal-overlay details-overlay"
-  *ngIf="showDetails"
-  (click)="closeDetails()">
-
-  <div
-    class="prescription-modal details-modal"
-    (click)="$event.stopPropagation()">
-
-    <div class="modal-header">
-      <div>
-        <h2>Detajet e recetave</h2>
-        <p *ngIf="selectedGroup">{{ selectedGroup.patient }}</p>
-      </div>
+    <div class="flex justify-content-end gap-2 mt-3">
 
       <button
-        class="close-button"
+        pButton
         type="button"
-        (click)="closeDetails()">
-        ×
+        label="Anulo"
+        severity="secondary"
+        [outlined]="true"
+        (click)="closeForm()">
       </button>
+
+      <button
+        pButton
+        type="submit"
+        icon="pi pi-check"
+        [loading]="saving"
+        [disabled]="saving"
+        [style]="{
+          backgroundColor: '#2563eb',
+          border: 'none',
+          color: '#ffffff',
+          borderRadius: '9px',
+          padding: '12px 17px',
+          fontSize: '12px',
+          fontWeight: '700'
+        }">
+        <span>Ruaj recetën</span>
+      </button>
+
     </div>
 
-    <div class="medication-list" *ngIf="selectedGroup">
+  </form>
+</p-dialog>
+
+<!-- MODALI PËR SHIKIMIN E RECETAVE -->
+<p-dialog
+  header="Detajet e recetave"
+  [(visible)]="showDetails"
+  [modal]="true"
+  [style]="{ width: '650px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  (onHide)="closeDetails()">
+
+  <div *ngIf="selectedGroup">
+
+    <p class="text-color-secondary mt-0 mb-3">
+      {{ selectedGroup.patient }}
+    </p>
+
+    <div class="flex flex-column gap-3">
 
       <div
-        class="medication-item"
-        *ngFor="let item of selectedGroup.prescriptions; let i = index">
+        *ngFor="let item of selectedGroup.prescriptions; let i = index"
+        class="medication-item">
 
-        <div class="medication-item-header">
+        <div class="flex align-items-center gap-2 mb-3">
           <span class="medication-number">{{ i + 1 }}</span>
-          <strong>{{ item.medicine || item.medication_details }}</strong>
+          <strong>
+            {{ item.medicine || item.medication_details }}
+          </strong>
         </div>
 
         <p>
@@ -211,4 +265,4 @@
 
     </div>
   </div>
-</div>
+</p-dialog>
