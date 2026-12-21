@@ -71,7 +71,6 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
 
   &:hover {
     background: #1d4ed8;
@@ -79,10 +78,10 @@
 }
 
 .appointments-panel {
+  padding: 20px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  padding: 20px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
@@ -91,7 +90,7 @@
   overflow: hidden;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  background: #fff;
+  background: white;
 
   &:last-child {
     margin-bottom: 0;
@@ -108,7 +107,6 @@
   background: #f8fafc;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s;
 
   &:hover {
     background: #eff6ff;
@@ -186,7 +184,7 @@
   margin-bottom: 10px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  background: #fff;
+  background: white;
 
   &:last-child {
     margin-bottom: 0;
@@ -242,13 +240,13 @@
 }
 
 .empty-state {
-  text-align: center;
   padding: 45px 10px;
+  text-align: center;
   color: #94a3b8;
 
   i {
-    font-size: 38px;
     margin-bottom: 12px;
+    font-size: 38px;
   }
 
   h3 {
@@ -262,7 +260,8 @@
   }
 }
 
-/* Modal */
+/* Modalet */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -325,18 +324,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
   width: 34px;
   height: 34px;
   border: none;
   border-radius: 8px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: #eff6ff;
+  color: #2563eb;
   font-size: 16px;
   cursor: pointer;
 
   &:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: #dbeafe;
+    color: #1d4ed8;
   }
 }
 
@@ -363,7 +364,6 @@
     color: #334155;
     font-size: 13px;
     outline: none;
-    transition: border-color 0.2s;
 
     &:focus {
       border-color: #2563eb;
@@ -427,15 +427,11 @@
 }
 
 @media (max-width: 650px) {
-  .page-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
+  .page-header,
   .toolbar {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
   }
 
   .new-appointment-button {
@@ -455,8 +451,8 @@
   }
 
   .appointment-count {
-    font-size: 10px;
     padding: 5px 7px;
+    font-size: 10px;
   }
 
   .appointment-item {
@@ -480,4 +476,15 @@
       width: 100%;
     }
   }
+}
+.modal-header {
+  position: relative;
+  width: 100%;
+}
+
+.close-modal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
 }

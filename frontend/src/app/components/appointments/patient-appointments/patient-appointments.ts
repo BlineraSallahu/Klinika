@@ -2,6 +2,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
 
 import {
   AppointmentService,
@@ -26,7 +28,12 @@ interface AppointmentGroup {
 @Component({
   selector: 'app-patient-appointments',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    DialogModule
+  ],
   templateUrl: './patient-appointments.html',
   styleUrl: './patient-appointments.scss'
 })
@@ -50,7 +57,7 @@ export class PatientAppointments implements OnInit {
   isModalOpen = false;
   isSaving = false;
 
-    isPatientFormOpen = false;
+  isPatientFormOpen = false;
   isSavingPatient = false;
 
   newPatient = {
@@ -156,14 +163,14 @@ export class PatientAppointments implements OnInit {
   loadDoctors(): void {
     this.doctorService.getDoctors().subscribe({
       next: doctors => {
-        // appointments.doctor_id lidhet me users.id,
-        // prandaj përdorim user_id dhe jo doctors.id.
         this.doctors = doctors.filter(
-          doctor => doctor.user_id !== null && doctor.user_id !== undefined
+          doctor => doctor.user_id !== null &&
+            doctor.user_id !== undefined
         );
         this.cdr.detectChanges();
       },
-      error: error => console.error('Gabim gjatë marrjes së mjekëve:', error)
+      error: error =>
+        console.error('Gabim gjatë marrjes së mjekëve:', error)
     });
   }
 
@@ -173,7 +180,8 @@ export class PatientAppointments implements OnInit {
         this.patients = patients;
         this.cdr.detectChanges();
       },
-      error: error => console.error('Gabim gjatë marrjes së pacientëve:', error)
+      error: error =>
+        console.error('Gabim gjatë marrjes së pacientëve:', error)
     });
   }
 
@@ -183,7 +191,8 @@ export class PatientAppointments implements OnInit {
         this.services = services;
         this.cdr.detectChanges();
       },
-      error: error => console.error('Gabim gjatë marrjes së shërbimeve:', error)
+      error: error =>
+        console.error('Gabim gjatë marrjes së shërbimeve:', error)
     });
   }
 
@@ -193,9 +202,8 @@ export class PatientAppointments implements OnInit {
         this.appointments = appointments;
         this.cdr.detectChanges();
       },
-      error: error => {
-        console.error('Gabim gjatë marrjes së termineve:', error);
-      }
+      error: error =>
+        console.error('Gabim gjatë marrjes së termineve:', error)
     });
   }
 
@@ -204,7 +212,7 @@ export class PatientAppointments implements OnInit {
     this.isModalOpen = true;
   }
 
-    openPatientForm(): void {
+  openPatientForm(): void {
     this.isPatientFormOpen = true;
   }
 
@@ -212,7 +220,10 @@ export class PatientAppointments implements OnInit {
     if (this.isSavingPatient) return;
 
     this.isPatientFormOpen = false;
+    this.resetPatientForm();
+  }
 
+  resetPatientForm(): void {
     this.newPatient = {
       emri: '',
       mbiemri: '',
@@ -259,17 +270,7 @@ export class PatientAppointments implements OnInit {
           this.selectedPatient = String(createdPatient.id);
         }
 
-        this.newPatient = {
-          emri: '',
-          mbiemri: '',
-          personal_number: '',
-          date_of_birth: '',
-          gender: '',
-          telefoni: '',
-          address: '',
-          blood_group: '',
-          email: ''
-        };
+        this.resetPatientForm();
 
         alert('Pacienti u regjistrua me sukses!');
         this.cdr.detectChanges();
@@ -277,6 +278,7 @@ export class PatientAppointments implements OnInit {
       error: error => {
         this.isSavingPatient = false;
         console.error('Gabim gjatë regjistrimit të pacientit:', error);
+
         alert(error.error?.message || 'Pacienti nuk u regjistrua.');
         this.cdr.detectChanges();
       }
@@ -418,4 +420,3 @@ export class PatientAppointments implements OnInit {
     return `${year}-${month}-${day}`;
   }
 }
-
