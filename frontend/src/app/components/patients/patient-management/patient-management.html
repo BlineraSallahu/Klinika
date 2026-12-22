@@ -18,48 +18,48 @@
     </p-button>
   </div>
 
-  <!-- STATISTIKAT -->
-  <div class="grid mb-3">
+ <!-- STATISTIKAT -->
+<div class="grid mb-3">
 
-    <div class="col-12 md:col-4">
-      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
-        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
-          <i class="pi pi-users text-blue-600 text-2xl"></i>
-        </div>
-        <div>
-          <span class="text-color-secondary text-sm">Gjithsej pacientë</span>
-          <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
-        </div>
+  <div class="col-12 md:col-4">
+    <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+      <div class="patient-stat-icon flex align-items-center justify-content-center bg-blue-50 border-round">
+        <i class="pi pi-users text-blue-600 text-2xl"></i>
+      </div>
+      <div>
+        <span class="text-color-secondary text-sm">Gjithsej pacientë</span>
+        <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
       </div>
     </div>
-
-    <div class="col-12 md:col-4">
-      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
-        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
-          <i class="pi pi-user-check text-blue-600 text-2xl"></i>
-        </div>
-        <div>
-          <span class="text-color-secondary text-sm">Pacientë të regjistruar</span>
-          <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-12 md:col-4">
-      <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
-        <div class="flex align-items-center justify-content-center bg-blue-50 border-round w-3rem h-3rem">
-          <i class="pi pi-heart-fill text-blue-600 text-2xl"></i>
-        </div>
-        <div>
-          <span class="text-color-secondary text-sm">Me grup gjaku të regjistruar</span>
-          <h2 class="text-2xl font-bold m-0 mt-1">
-            {{ patients.filter(p => p.blood_group).length }}
-          </h2>
-        </div>
-      </div>
-    </div>
-
   </div>
+
+  <div class="col-12 md:col-4">
+    <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+      <div class="patient-stat-icon flex align-items-center justify-content-center bg-blue-50 border-round">
+        <i class="pi pi-user-plus text-blue-600 text-2xl"></i>
+      </div>
+      <div>
+        <span class="text-color-secondary text-sm">Pacientë të regjistruar</span>
+        <h2 class="text-2xl font-bold m-0 mt-1">{{ patients.length }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 md:col-4">
+    <div class="flex align-items-center gap-3 p-3 surface-card border-round shadow-1">
+      <div class="patient-stat-icon flex align-items-center justify-content-center bg-blue-50 border-round">
+        <i class="pi pi-heart-fill text-blue-600 text-2xl"></i>
+      </div>
+      <div>
+        <span class="text-color-secondary text-sm">Me grup gjaku të regjistruar</span>
+        <h2 class="text-2xl font-bold m-0 mt-1">
+          {{ patients.filter(p => p.blood_group).length }}
+        </h2>
+      </div>
+    </div>
+  </div>
+
+</div>
 
   <!-- LISTA -->
   <div class="surface-card border-round shadow-1 p-3">
