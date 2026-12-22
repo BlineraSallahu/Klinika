@@ -2,31 +2,37 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PrescriptionService, Prescription } from '../../../services/prescription';
+import { SelectModule } from 'primeng/select';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+
+import {
+  PrescriptionService,
+  Prescription
+} from '../../../services/prescription';
 
 @Component({
   selector: 'app-doctor-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    DialogModule,
+    InputTextModule,
+    TextareaModule,
+    SelectModule
+  ],
   templateUrl: './doctor-dashboard.html',
   styleUrl: './doctor-dashboard.scss'
 })
 export class DoctorDashboard implements OnInit {
 
   constructor(private prescriptionService: PrescriptionService) {}
-  prescriptions: Prescription[] = [];
 
-ngOnInit(): void {
-  this.prescriptionService.getPrescriptions().subscribe({
-    next: (data) => {
-      this.prescriptions = data;
-    },
-    error: (error) => {
-      console.error('Gabim gjatë marrjes së recetave:', error);
-      this.prescriptions = [];
-    }
-  });
-}
+  prescriptions: Prescription[] = [];
 
   appointments = [
     {
@@ -57,7 +63,7 @@ ngOnInit(): void {
     { name: 'Arben Krasniqi', age: 45 },
     { name: 'Blerta Berisha', age: 31 }
   ];
-  
+
   showPrescriptionForm = false;
   showPatientSearch = false;
 
@@ -68,13 +74,25 @@ ngOnInit(): void {
 
   searchText = '';
 
+  ngOnInit(): void {
+    this.prescriptionService.getPrescriptions().subscribe({
+      next: data => {
+        this.prescriptions = data;
+      },
+      error: error => {
+        console.error('Gabim gjatë marrjes së recetave:', error);
+        this.prescriptions = [];
+      }
+    });
+  }
+
   get filteredPatients() {
     return this.patients.filter(patient =>
       patient.name.toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
-  openPrescriptionForm(patient = '') {
+  openPrescriptionForm(patient = ''): void {
     this.selectedPatient = patient;
     this.medicine = '';
     this.dosage = '';
@@ -82,7 +100,7 @@ ngOnInit(): void {
     this.showPrescriptionForm = true;
   }
 
-  savePrescription() {
+  savePrescription(): void {
     if (
       !this.selectedPatient ||
       !this.medicine.trim() ||
@@ -104,12 +122,12 @@ ngOnInit(): void {
     alert('Receta u krijua me sukses!');
   }
 
-  openPatientSearch() {
+  openPatientSearch(): void {
     this.searchText = '';
     this.showPatientSearch = true;
   }
 
-  closeForms() {
+  closeForms(): void {
     this.showPrescriptionForm = false;
     this.showPatientSearch = false;
   }

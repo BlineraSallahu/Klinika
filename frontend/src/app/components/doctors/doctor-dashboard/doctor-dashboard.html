@@ -1,8 +1,6 @@
-
 <div class="dashboard">
 
-  <!-- Header -->
-  <div class="page-header">
+ <div class="page-header">
     <div>
       <h1>Portali Mjekësor</h1>
       <p>Orari i sotëm i vizitave dhe kartelat e pacientëve.</p>
@@ -11,12 +9,11 @@
     <span class="role-badge">Pamja e Mjekut</span>
   </div>
 
-  <!-- Statistikat -->
   <div class="stats-grid">
 
-    <div class="stat-card">
+    <div class="stat-card flex align-items-center gap-3">
       <div class="stat-icon">
-        <i class="fa-solid fa-calendar-check"></i>
+        <i class="pi pi-calendar-check"></i>
       </div>
       <div>
         <p>Terminet sot</p>
@@ -24,9 +21,9 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card flex align-items-center gap-3">
       <div class="stat-icon">
-        <i class="fa-solid fa-users"></i>
+        <i class="pi pi-users"></i>
       </div>
       <div>
         <p>Pacientë</p>
@@ -34,9 +31,9 @@
       </div>
     </div>
 
-    <div class="stat-card">
+    <div class="stat-card flex align-items-center gap-3">
       <div class="stat-icon">
-        <i class="fa-solid fa-prescription"></i>
+        <i class="pi pi-file-edit"></i>
       </div>
       <div>
         <p>Receta</p>
@@ -46,12 +43,11 @@
 
   </div>
 
-  <!-- Terminet dhe veprimet -->
   <div class="content-grid">
 
     <div class="panel">
 
-      <div class="panel-header">
+      <div class="panel-header flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
           <h2>Terminet e sotme</h2>
           <p>Pacientët e planifikuar për sot.</p>
@@ -64,9 +60,10 @@
 
       <div class="appointment-list">
 
-        <div class="appointment" *ngFor="let appointment of appointments">
+        <div class="appointment flex justify-content-between align-items-center flex-wrap gap-3"
+             *ngFor="let appointment of appointments">
 
-          <div class="patient-info">
+          <div class="patient-info flex align-items-center gap-3">
             <div class="avatar">
               {{ appointment.patient.charAt(0) }}
             </div>
@@ -77,165 +74,175 @@
             </div>
           </div>
 
-          <button
-            type="button"
-            class="prescription-button"
-            (click)="openPrescriptionForm(appointment.patient)">
-            <i class="fa-solid fa-prescription"></i>
-            Krijo recetë
-          </button>
+          <p-button
+            label="Krijo recetë"
+            icon="pi pi-file-edit"
+            styleClass="dashboard-primary-button"
+            (onClick)="openPrescriptionForm(appointment.patient)"
+          />
 
         </div>
 
       </div>
     </div>
 
-    <!-- Veprime të shpejta -->
     <div class="quick-actions">
 
       <h2>Veprime të shpejta</h2>
 
-      <button
-        type="button"
-        class="primary-button"
-        (click)="openPrescriptionForm()">
-        <i class="fa-solid fa-prescription"></i>
-        Lësho recetë të re
-      </button>
+      <p-button
+        label="Lësho recetë të re"
+        icon="pi pi-file-edit"
+        styleClass="dashboard-primary-button w-full mb-3"
+        (onClick)="openPrescriptionForm()"
+      />
 
-      <button
-        type="button"
-        class="secondary-button"
-        (click)="openPatientSearch()">
-        <i class="fa-solid fa-folder-open"></i>
-        Kërko kartelën e pacientit
-      </button>
+      <p-button
+        label="Kërko kartelën e pacientit"
+        icon="pi pi-folder-open"
+        severity="secondary"
+        [outlined]="true"
+        styleClass="w-full"
+        (onClick)="openPatientSearch()"
+      />
 
     </div>
 
   </div>
 
   <!-- Formulari për krijimin e recetës -->
-  <div class="modal-overlay" *ngIf="showPrescriptionForm">
+  <p-dialog
+    [(visible)]="showPrescriptionForm"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '500px', maxWidth: '95vw' }"
+    header="Krijo recetë të re"
+    (onHide)="closeForms()"
+  >
 
-    <div class="modal">
+    <form (ngSubmit)="savePrescription()">
 
-      <div class="modal-header">
-        <h2>Krijo recetë të re</h2>
+      <div class="field mb-3">
+        <label for="patient" class="block mb-2 font-medium">Pacienti</label>
 
-        <button
-          class="close-button"
-          type="button"
-          (click)="closeForms()">
-          ×
-        </button>
-      </div>
-
-      <form (ngSubmit)="savePrescription()">
-
-        <label for="patient">Pacienti</label>
-        <select
-          id="patient"
+        <p-select
+          inputId="patient"
           name="patient"
           [(ngModel)]="selectedPatient"
-          required>
-          <option value="" disabled>Zgjidh pacientin</option>
+          [options]="patients"
+          optionLabel="name"
+          optionValue="name"
+          placeholder="Zgjidh pacientin"
+          appendTo="body"
+          styleClass="w-full"
+          required
+        />
+      </div>
 
-          <option *ngFor="let patient of patients" [value]="patient.name">
-            {{ patient.name }}
-          </option>
-        </select>
-
-        <label for="medicine">Emri i barit</label>
+      <div class="field mb-3">
+        <label for="medicine" class="block mb-2 font-medium">Emri i barit</label>
         <input
+          pInputText
           id="medicine"
           type="text"
           name="medicine"
           [(ngModel)]="medicine"
           placeholder="Shkruani emrin e barit"
-          required>
+          class="w-full"
+          required
+        />
+      </div>
 
-        <label for="dosage">Doza</label>
+      <div class="field mb-3">
+        <label for="dosage" class="block mb-2 font-medium">Doza</label>
         <input
+          pInputText
           id="dosage"
           type="text"
           name="dosage"
           [(ngModel)]="dosage"
           placeholder="Shembull: 500mg"
-          required>
+          class="w-full"
+          required
+        />
+      </div>
 
-        <label for="instructions">Udhëzimet</label>
+      <div class="field mb-3">
+        <label for="instructions" class="block mb-2 font-medium">Udhëzimet</label>
         <textarea
+          pTextarea
           id="instructions"
           name="instructions"
           [(ngModel)]="instructions"
           placeholder="Shkruani udhëzimet për pacientin"
-          required>
-        </textarea>
+          rows="4"
+          class="w-full"
+          required
+        ></textarea>
+      </div>
 
-        <div class="form-actions">
-          <button
-            type="button"
-            class="cancel-button"
-            (click)="closeForms()">
-            Anulo
-          </button>
+      <div class="flex justify-content-end gap-2 mt-4">
+        <p-button
+          label="Anulo"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="closeForms()"
+        />
 
-          <button type="submit" class="save-button">
-            Ruaj recetën
-          </button>
-        </div>
+        <p-button
+          type="submit"
+          label="Ruaj recetën"
+          icon="pi pi-save"
+          styleClass="dashboard-primary-button"
+        />
+      </div>
 
-      </form>
-
-    </div>
-  </div>
+    </form>
+  </p-dialog>
 
   <!-- Kërkimi i kartelave të pacientëve -->
-  <div class="modal-overlay" *ngIf="showPatientSearch">
+  <p-dialog
+    [(visible)]="showPatientSearch"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '500px', maxWidth: '95vw' }"
+    header="Kërko pacientin"
+    (onHide)="closeForms()"
+  >
 
-    <div class="modal">
+    <input
+      pInputText
+      type="text"
+      class="w-full mb-3"
+      placeholder="Kërko sipas emrit..."
+      [(ngModel)]="searchText"
+      name="searchText"
+    />
 
-      <div class="modal-header">
-        <h2>Kërko pacientin</h2>
+    <div class="patient-results">
 
-        <button
-          class="close-button"
-          type="button"
-          (click)="closeForms()">
-          ×
-        </button>
-      </div>
+      <div class="patient-result flex align-items-center gap-3 mb-2"
+           *ngFor="let patient of filteredPatients">
 
-      <input
-        type="text"
-        class="search-input"
-        placeholder="Kërko sipas emrit..."
-        [(ngModel)]="searchText"
-        name="searchText">
-
-      <div class="patient-results">
-
-        <div class="patient-result" *ngFor="let patient of filteredPatients">
-
-          <div class="patient-result-avatar">
-            {{ patient.name.charAt(0) }}
-          </div>
-
-          <div>
-            <h3>{{ patient.name }}</h3>
-            <p>Mosha: {{ patient.age }} vjeç</p>
-          </div>
-
+        <div class="patient-result-avatar">
+          {{ patient.name.charAt(0) }}
         </div>
 
-        <p class="empty-message" *ngIf="filteredPatients.length === 0">
-          Nuk u gjet asnjë pacient.
-        </p>
+        <div>
+          <h3>{{ patient.name }}</h3>
+          <p>Mosha: {{ patient.age }} vjeç</p>
+        </div>
 
       </div>
 
+      <p class="empty-message" *ngIf="filteredPatients.length === 0">
+        Nuk u gjet asnjë pacient.
+      </p>
+
     </div>
-  </div>
+
+  </p-dialog>
 
 </div>
