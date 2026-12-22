@@ -1,56 +1,78 @@
 ﻿<div class="patients-page">
 
-  <div class="page-header">
+  <!-- Header -->
+  <div class="flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
     <div>
-      <h1>Menaxhimi i Mjekëve</h1>
-      <p>Menaxho mjekët dhe të dhënat e tyre në klinikë.</p>
+      <h1 class="doctor-title">Menaxhimi i Mjekëve</h1>
+      <p class="doctor-subtitle">Menaxho mjekët dhe të dhënat e tyre në klinikë.</p>
     </div>
 
-    <button class="add-button" (click)="openAddForm()">
-      <i class="fa-solid fa-plus"></i>
-      Shto mjek
-    </button>
+    <p-button
+      label="Shto mjek"
+      icon="pi pi-plus"
+      styleClass="doctor-primary-button"
+      (onClick)="openAddForm()"
+    />
   </div>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <i class="fa-solid fa-user-doctor"></i>
-      <div>
-        <span>Gjithsej mjekë</span>
-        <h2>{{ doctors.length }}</h2>
+  <!-- Statistikat -->
+  <div class="grid mb-4">
+    <div class="col-12 md:col-4">
+      <div class="stat-card flex align-items-center gap-3">
+        <i class="pi pi-user stat-icon"></i>
+        <div>
+          <span>Gjithsej mjekë</span>
+          <h2>{{ doctors.length }}</h2>
+        </div>
       </div>
     </div>
 
-    <div class="stat-card">
-      <i class="fa-solid fa-stethoscope"></i>
-      <div>
-        <span>Specializime</span>
-        <h2>{{ specializationCount }}</h2>
+    <div class="col-12 md:col-4">
+      <div class="stat-card flex align-items-center gap-3">
+        <i class="pi pi-heart stat-icon"></i>
+        <div>
+          <span>Specializime</span>
+          <h2>{{ specializationCount }}</h2>
+        </div>
       </div>
     </div>
 
-    <div class="stat-card">
-      <i class="fa-solid fa-user-check"></i>
-      <div>
-        <span>Mjekë të regjistruar</span>
-        <h2>{{ doctors.length }}</h2>
+    <div class="col-12 md:col-4">
+      <div class="stat-card flex align-items-center gap-3">
+        <i class="pi pi-user-plus stat-icon"></i>
+        <div>
+          <span>Mjekë të regjistruar</span>
+          <h2>{{ doctors.length }}</h2>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Lista e mjekëve -->
   <div class="patients-panel">
-    <div class="panel-header">
-      <h2>Lista e mjekëve</h2>
+
+    <div class="flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+      <h2 class="panel-title">Lista e mjekëve</h2>
+
       <input
+        pInputText
         type="text"
         placeholder="Kërko sipas emrit, emailit ose specializimit..."
         [(ngModel)]="searchText"
+        class="search-input"
       />
     </div>
 
     <div *ngIf="errorMessage" class="error-message">
       {{ errorMessage }}
-      <button (click)="loadDoctors()">Provo përsëri</button>
+
+      <p-button
+        label="Provo përsëri"
+        icon="pi pi-refresh"
+        size="small"
+        [text]="true"
+        (onClick)="loadDoctors()"
+      />
     </div>
 
     <div *ngIf="loading" class="message">
@@ -58,8 +80,15 @@
     </div>
 
     <div class="table-wrapper" *ngIf="!loading && !errorMessage">
-      <table>
-        <thead>
+      <p-table
+        [value]="filteredDoctors"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[5, 10, 20]"
+        responsiveLayout="scroll"
+        styleClass="doctor-table"
+      >
+        <ng-template #header>
           <tr>
             <th>ID</th>
             <th>Emri dhe mbiemri</th>
@@ -69,141 +98,125 @@
             <th>Licenca</th>
             <th>Veprimet</th>
           </tr>
-        </thead>
+        </ng-template>
 
-        <tbody>
-          <tr *ngFor="let doctor of filteredDoctors">
+        <ng-template #body let-doctor>
+          <tr>
             <td>{{ doctor.id }}</td>
             <td>{{ doctor.first_name }} {{ doctor.last_name }}</td>
             <td>{{ doctor.email }}</td>
             <td>{{ doctor.phone || '-' }}</td>
             <td>{{ doctor.specialization }}</td>
             <td>{{ doctor.license_number }}</td>
-            <td>
-              <div class="actions">
-                <button
-                  class="edit-button"
-                  title="Ndrysho"
-                  (click)="editDoctor(doctor)"
-                >
-                  <i class="fa-solid fa-pen"></i>
-                </button>
 
-                <button
-                  class="delete-button"
-                  title="Fshij"
-                  (click)="deleteDoctor(doctor.id)"
-                >
-                  <i class="fa-solid fa-trash"></i>
-                </button>
+            <td>
+              <div class="flex align-items-center gap-2">
+                <p-button
+                  icon="pi pi-pencil"
+                  styleClass="doctor-action edit-button"
+                  [rounded]="false"
+                  [ariaLabel]="'Ndrysho'"
+                  (onClick)="editDoctor(doctor)"
+                />
+
+                <p-button
+                  icon="pi pi-trash"
+                  styleClass="doctor-action delete-button"
+                  [rounded]="false"
+                  [ariaLabel]="'Fshij'"
+                  (onClick)="deleteDoctor(doctor.id)"
+                />
               </div>
             </td>
           </tr>
+        </ng-template>
 
-          <tr *ngIf="filteredDoctors.length === 0">
+        <ng-template #emptymessage>
+          <tr>
             <td colspan="7" class="empty-message">
               Nuk u gjet asnjë mjek.
             </td>
           </tr>
-        </tbody>
-      </table>
+        </ng-template>
+      </p-table>
     </div>
   </div>
 
-  <div class="modal-overlay" *ngIf="showForm">
-    <div class="patient-form">
-      <div class="form-header">
-        <h2>{{ editingId !== null ? 'Ndrysho mjekun' : 'Shto mjek të ri' }}</h2>
-        <button class="close-button" (click)="closeForm()">✕</button>
+  <!-- Formulari -->
+  <p-dialog
+    [(visible)]="showForm"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '650px', maxWidth: '95vw' }"
+    [header]="editingId !== null ? 'Ndrysho mjekun' : 'Shto mjek të ri'"
+    (onHide)="closeForm()"
+  >
+    <form (ngSubmit)="saveDoctor()">
+
+      <div class="grid">
+        <div class="col-12 md:col-6">
+          <label for="first_name" class="block mb-2">Emri *</label>
+          <input pInputText id="first_name" name="first_name"
+            [(ngModel)]="newDoctor.first_name" class="w-full" required />
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="last_name" class="block mb-2">Mbiemri *</label>
+          <input pInputText id="last_name" name="last_name"
+            [(ngModel)]="newDoctor.last_name" class="w-full" required />
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="email" class="block mb-2">Email *</label>
+          <input pInputText type="email" id="email" name="email"
+            [(ngModel)]="newDoctor.email" class="w-full" required />
+        </div>
+
+        <div class="col-12 md:col-6" *ngIf="editingId === null">
+          <label for="password" class="block mb-2">Fjalëkalimi *</label>
+          <input pInputText type="password" id="password" name="password"
+            [(ngModel)]="newDoctor.password" minlength="8"
+            class="w-full" required />
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="phone" class="block mb-2">Telefoni</label>
+          <input pInputText id="phone" name="phone"
+            [(ngModel)]="newDoctor.phone" class="w-full" />
+        </div>
+
+        <div class="col-12 md:col-6">
+          <label for="specialization" class="block mb-2">Specializimi *</label>
+          <input pInputText id="specialization" name="specialization"
+            [(ngModel)]="newDoctor.specialization"
+            placeholder="p.sh. Kardiologji" class="w-full" required />
+        </div>
+
+        <div class="col-12">
+          <label for="license_number" class="block mb-2">Numri i licencës *</label>
+          <input pInputText id="license_number" name="license_number"
+            [(ngModel)]="newDoctor.license_number" class="w-full" required />
+        </div>
       </div>
 
-      <form (ngSubmit)="saveDoctor()">
-        <div class="form-grid">
+      <div class="flex justify-content-end gap-2 mt-4">
+        <p-button
+          label="Anulo"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="closeForm()"
+        />
 
-          <div>
-            <label>Emri *</label>
-            <input
-              type="text"
-              name="first_name"
-              [(ngModel)]="newDoctor.first_name"
-              required
-            />
-          </div>
+        <p-button
+          type="submit"
+          [label]="editingId !== null ? 'Ruaj ndryshimet' : 'Shto mjekun'"
+          icon="pi pi-check"
+          styleClass="doctor-primary-button"
+        />
+      </div>
 
-          <div>
-            <label>Mbiemri *</label>
-            <input
-              type="text"
-              name="last_name"
-              [(ngModel)]="newDoctor.last_name"
-              required
-            />
-          </div>
-
-          <div>
-            <label>Email *</label>
-            <input
-              type="email"
-              name="email"
-              [(ngModel)]="newDoctor.email"
-              required
-            />
-          </div>
-
-          <div *ngIf="editingId === null">
-            <label>Fjalëkalimi *</label>
-            <input
-              type="password"
-              name="password"
-              [(ngModel)]="newDoctor.password"
-              minlength="8"
-              required
-            />
-          </div>
-
-          <div>
-            <label>Telefoni</label>
-            <input
-              type="text"
-              name="phone"
-              [(ngModel)]="newDoctor.phone"
-            />
-          </div>
-
-          <div>
-            <label>Specializimi *</label>
-            <input
-              type="text"
-              name="specialization"
-              [(ngModel)]="newDoctor.specialization"
-              placeholder="p.sh. Kardiologji"
-              required
-            />
-          </div>
-
-          <div class="full-width">
-            <label>Numri i licencës *</label>
-            <input
-              type="text"
-              name="license_number"
-              [(ngModel)]="newDoctor.license_number"
-              required
-            />
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="cancel-form" (click)="closeForm()">
-            Anulo
-          </button>
-
-          <button type="submit" class="save-button">
-            {{ editingId !== null ? 'Ruaj ndryshimet' : 'Shto mjekun' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+    </form>
+  </p-dialog>
 
 </div>

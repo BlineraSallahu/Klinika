@@ -2,6 +2,12 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
+
 import { DoctorService, Doctor } from '../../../services/doctor.service';
 
 interface DoctorForm {
@@ -18,7 +24,14 @@ interface DoctorForm {
 @Component({
   selector: 'app-doctor-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    DialogModule,
+    InputTextModule,
+    TableModule
+  ],
   templateUrl: './doctor-management.html',
   styleUrl: './doctor-management.scss'
 })
@@ -58,12 +71,12 @@ export class DoctorManagement implements OnInit {
     this.errorMessage = '';
 
     this.doctorService.getDoctors().subscribe({
-      next: (data) => {
+      next: data => {
         this.doctors = data;
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         console.error('Gabim gjatë marrjes së mjekëve:', error);
         this.errorMessage = error.status === 403
           ? 'Nuk keni leje për të parë mjekët.'
@@ -148,7 +161,7 @@ export class DoctorManagement implements OnInit {
           ? 'Mjeku u shtua me sukses!'
           : 'Të dhënat e mjekut u përditësuan me sukses!');
       },
-      error: (error) => {
+      error: error => {
         console.error('Gabim gjatë ruajtjes së mjekut:', error);
         alert(error.error?.message || 'Ndodhi një gabim gjatë ruajtjes së mjekut.');
       }
@@ -169,7 +182,7 @@ export class DoctorManagement implements OnInit {
         this.loadDoctors();
         alert('Mjeku u fshi me sukses!');
       },
-      error: (error) => {
+      error: error => {
         console.error('Gabim gjatë fshirjes së mjekut:', error);
         alert(error.error?.message || 'Fshirja e mjekut dështoi.');
       }
@@ -182,4 +195,3 @@ export class DoctorManagement implements OnInit {
     this.newDoctor = this.emptyDoctor();
   }
 }
-
