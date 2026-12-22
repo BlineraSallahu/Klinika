@@ -1,40 +1,40 @@
 ﻿
 <div class="appointments-page">
 
-  <div class="page-header">
+ <div class="page-header flex-wrap gap-3">
     <div>
-      <h1>{{ pageTitle }}</h1>
-      <p>
-        Mirë se vini {{ patientName }}!
-        Menaxhoni terminet mjekësore.
+      <h1 class="text-2xl font-bold text-900 m-0 mb-2">{{ pageTitle }}</h1>
+      <p class="text-color-secondary m-0">
+        Mirë se vini {{ patientName }}! Menaxhoni terminet mjekësore.
       </p>
     </div>
 
-    <span class="page-badge">
-      <i class="fa-solid fa-calendar-check"></i>
+    <span class="role-badge">
+      <i class="pi pi-user mr-2"></i>
       {{ role }}
     </span>
   </div>
 
-  <div class="toolbar">
+  <div class="flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
     <div>
-      <h2>Lista e Termineve</h2>
-      <p>
-        Gjithsej {{ totalAppointments }} termine
-        në {{ groupedAppointments.length }} grupe.
+      <h2 class="text-xl font-semibold text-900 m-0 mb-2">Lista e Termineve</h2>
+      <p class="text-color-secondary text-sm m-0">
+        Gjithsej {{ totalAppointments }} termine në {{ groupedAppointments.length }} grupe.
       </p>
     </div>
 
-    <button type="button" class="new-appointment-button" (click)="openModal()">
-      <i class="fa-solid fa-plus"></i>
-      Cakto termin
-    </button>
+    <p-button
+      label="Cakto termin"
+      icon="pi pi-plus"
+      styleClass="appointment-primary-button"
+      (onClick)="openModal()"
+    />
   </div>
 
   <section class="appointments-panel">
 
     <div *ngIf="groupedAppointments.length === 0" class="empty-state">
-      <i class="fa-regular fa-calendar-xmark"></i>
+      <i class="pi pi-calendar-times"></i>
       <h3>Nuk ka termine</h3>
       <p>Terminet e reja do të shfaqen këtu.</p>
     </div>
@@ -46,14 +46,12 @@
         class="group-header"
         (click)="toggleGroup(group.key)"
       >
-        <div class="group-main-info">
-
+        <div class="flex align-items-center gap-3">
           <div class="group-icon">
-            <i class="fa-solid fa-calendar-day"></i>
+            <i class="pi pi-calendar"></i>
           </div>
 
           <div class="group-details">
-
             <h3 *ngIf="isDoctor || isAdminOrReceptionist">
               {{ group.patientName }}
             </h3>
@@ -67,23 +65,22 @@
             </p>
 
             <p>
-              <i class="fa-regular fa-calendar"></i>
+              <i class="pi pi-calendar mr-2"></i>
               {{ group.date | date:'dd/MM/yyyy' }}
             </p>
-
           </div>
         </div>
 
-        <div class="group-actions">
+        <div class="flex align-items-center gap-3">
           <span class="appointment-count">
             {{ group.appointments.length }}
             {{ group.appointments.length === 1 ? 'termin' : 'termine' }}
           </span>
 
           <i
-            class="fa-solid"
-            [class.fa-chevron-down]="!isGroupExpanded(group.key)"
-            [class.fa-chevron-up]="isGroupExpanded(group.key)"
+            class="pi"
+            [class.pi-chevron-down]="!isGroupExpanded(group.key)"
+            [class.pi-chevron-up]="isGroupExpanded(group.key)"
           ></i>
         </div>
       </button>
@@ -94,389 +91,383 @@
           *ngFor="let appointment of group.appointments"
           class="appointment-item"
         >
-
           <div class="appointment-info">
-
-            <h4>
-              {{ appointment.service_name || 'Termin mjekësor' }}
-            </h4>
+            <h4>{{ appointment.service_name || 'Termin mjekësor' }}</h4>
 
             <p *ngIf="isPatient">
-              <i class="fa-solid fa-user-doctor"></i>
+              <i class="pi pi-user mr-2"></i>
               {{ group.doctorName }}
             </p>
 
             <p *ngIf="isDoctor || isAdminOrReceptionist">
-              <i class="fa-solid fa-user"></i>
+              <i class="pi pi-users mr-2"></i>
               {{ group.patientName }}
             </p>
 
             <p>
-              <i class="fa-regular fa-clock"></i>
+              <i class="pi pi-clock mr-2"></i>
               {{ appointment.appointment_date | date:'HH:mm' }}
             </p>
 
-            <span class="status-badge">
-              {{ appointment.status }}
-            </span>
-
+            <span class="status-badge">{{ appointment.status }}</span>
           </div>
 
-          <button
+          <p-button
             *ngIf="canCancel()"
-            type="button"
-            class="cancel-button"
-            (click)="cancelAppointment(appointment.id); $event.stopPropagation()"
-          >
-            <i class="fa-solid fa-trash"></i>
-            Anulo
-          </button>
-
+            label="Anulo"
+            icon="pi pi-trash"
+            severity="danger"
+            [outlined]="true"
+            size="small"
+            (onClick)="cancelAppointment(appointment.id)"
+          />
         </div>
 
       </div>
-
     </div>
-
   </section>
-
 </div>
 
-<!-- Dritarja për caktimin e terminit -->
-<div
-  *ngIf="isModalOpen"
-  class="modal-overlay"
-  (click)="closeModal()"
+<!-- Caktimi i terminit -->
+<p-dialog
+  [(visible)]="isModalOpen"
+  [modal]="true"
+  [closable]="!isSaving"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '520px', maxWidth: '95vw' }"
+  header="Cakto termin të ri"
+  (onHide)="closeModal()"
 >
-  <div
-    class="booking-modal"
-    (click)="$event.stopPropagation()"
-  >
+  <p class="text-color-secondary mt-0 mb-4">
+    Plotësoni të dhënat e terminit.
+  </p>
 
-    <div class="modal-header">
-      <div>
-        <h2>Cakto termin të ri</h2>
-        <p>Plotësoni të dhënat e terminit.</p>
-      </div>
+  <form (ngSubmit)="bookAppointment()">
 
-      <button
-        type="button"
-        class="close-modal"
-        (click)="closeModal()"
-        [disabled]="isSaving"
-        aria-label="Mbyll dritaren"
+    <div class="field mb-3" *ngIf="isPatient">
+      <label for="doctor" class="block font-medium mb-2">Mjeku</label>
+
+      <p-select
+        inputId="doctor"
+        name="doctor"
+        [(ngModel)]="selectedDoctor"
+        [options]="doctors"
+        optionValue="user_id"
+        placeholder="Zgjidh mjekun"
+        appendTo="body"
+        styleClass="w-full"
+        required
       >
-        ×
-      </button>
+        <ng-template #item let-doctor>
+          Dr. {{ doctor.first_name }} {{ doctor.last_name }} - {{ doctor.specialization }}
+        </ng-template>
+        <ng-template #selectedItem let-doctor>
+          Dr. {{ doctor.first_name }} {{ doctor.last_name }} - {{ doctor.specialization }}
+        </ng-template>
+      </p-select>
     </div>
 
-    <form (ngSubmit)="bookAppointment()">
+    <div class="field mb-3" *ngIf="isDoctor || isAdminOrReceptionist">
+      <div class="flex justify-content-between align-items-center mb-2">
+        <label for="patient" class="font-medium">Pacienti</label>
 
-      <div class="form-group" *ngIf="isPatient">
-        <label for="doctor">Mjeku</label>
-
-        <select
-          id="doctor"
-          name="doctor"
-          [(ngModel)]="selectedDoctor"
-          required
-        >
-          <option value="" disabled>Zgjidh mjekun</option>
-
-          <option
-            *ngFor="let doctor of doctors"
-            [value]="doctor.user_id"
-          >
-            Dr. {{ doctor.first_name }} {{ doctor.last_name }}
-            - {{ doctor.specialization }}
-          </option>
-        </select>
+        <p-button
+          label="Shto pacient"
+          icon="pi pi-plus"
+          size="small"
+          styleClass="appointment-primary-button"
+          (onClick)="openPatientForm()"
+        />
       </div>
 
-      <div
-        class="form-group"
-        *ngIf="isDoctor || isAdminOrReceptionist"
+      <p-select
+        inputId="patient"
+        name="patient"
+        [(ngModel)]="selectedPatient"
+        [options]="patients"
+        optionLabel="emri"
+        optionValue="id"
+        placeholder="Zgjidh pacientin"
+        appendTo="body"
+        styleClass="w-full"
+        required
       >
-        <label for="patient">Pacienti</label>
+        <ng-template #item let-patient>
+          {{ patient.emri }} {{ patient.mbiemri }}
+        </ng-template>
+        <ng-template #selectedItem let-patient>
+          {{ patient.emri }} {{ patient.mbiemri }}
+        </ng-template>
+      </p-select>
+    </div>
 
-        <button
-          type="button"
-          class="btn-add-patient"
-          (click)="openPatientForm()"
-        >
-          + Shto pacient
-        </button>
+    <div class="field mb-3" *ngIf="isAdminOrReceptionist">
+      <label for="adminDoctor" class="block font-medium mb-2">Mjeku</label>
 
-        <select
-          id="patient"
-          name="patient"
-          [(ngModel)]="selectedPatient"
-          required
-        >
-          <option value="" disabled>Zgjidh pacientin</option>
-
-          <option
-            *ngFor="let patient of patients"
-            [value]="patient.id"
-          >
-            {{ patient.emri }} {{ patient.mbiemri }}
-          </option>
-        </select>
-      </div>
-
-      <div
-        class="form-group"
-        *ngIf="isAdminOrReceptionist"
+      <p-select
+        inputId="adminDoctor"
+        name="adminDoctor"
+        [(ngModel)]="selectedDoctor"
+        [options]="doctors"
+        optionValue="user_id"
+        placeholder="Zgjidh mjekun"
+        appendTo="body"
+        styleClass="w-full"
+        required
       >
-        <label for="adminDoctor">Mjeku</label>
+        <ng-template #item let-doctor>
+          Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+        </ng-template>
+        <ng-template #selectedItem let-doctor>
+          Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+        </ng-template>
+      </p-select>
+    </div>
 
-        <select
-          id="adminDoctor"
-          name="adminDoctor"
-          [(ngModel)]="selectedDoctor"
-          required
-        >
-          <option value="" disabled>Zgjidh mjekun</option>
+    <div class="field mb-3">
+      <label for="service" class="block font-medium mb-2">Shërbimi</label>
 
-          <option
-            *ngFor="let doctor of doctors"
-            [value]="doctor.user_id"
-          >
-            Dr. {{ doctor.first_name }} {{ doctor.last_name }}
-          </option>
-        </select>
-      </div>
+      <p-select
+        inputId="service"
+        name="service"
+        [(ngModel)]="selectedService"
+        [options]="services"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Zgjidh shërbimin"
+        appendTo="body"
+        styleClass="w-full"
+        required
+      />
+    </div>
 
-      <div class="form-group">
-        <label for="service">Shërbimi</label>
-
-        <select
-          id="service"
-          name="service"
-          [(ngModel)]="selectedService"
-          required
-        >
-          <option value="" disabled>Zgjidh shërbimin</option>
-
-          <option
-            *ngFor="let service of services"
-            [value]="service.id"
-          >
-            {{ service.name }}
-          </option>
-        </select>
-      </div>
-
-      <div class="form-row">
-
-        <div class="form-group">
-          <label for="date">Data</label>
-
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="date" class="block font-medium mb-2">Data</label>
           <input
+            pInputText
             type="date"
             id="date"
             name="date"
             [(ngModel)]="selectedDate"
             [min]="today"
+            class="w-full"
             required
           />
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="time">Ora</label>
-
-          <select
-            id="time"
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="time" class="block font-medium mb-2">Ora</label>
+          <p-select
+            inputId="time"
             name="time"
             [(ngModel)]="selectedTime"
+            [options]="timeOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Zgjidh orën"
+            appendTo="body"
+            styleClass="w-full"
             required
-          >
-            <option value="" disabled>Zgjidh orën</option>
-            <option value="08:00">08:00</option>
-            <option value="09:00">09:00</option>
-            <option value="10:00">10:00</option>
-            <option value="11:00">11:00</option>
-            <option value="12:00">12:00</option>
-            <option value="13:00">13:00</option>
-            <option value="14:00">14:00</option>
-            <option value="15:00">15:00</option>
-          </select>
+          />
         </div>
-
       </div>
-
-      <div class="modal-buttons">
-        <button
-          type="button"
-          class="secondary-button"
-          (click)="closeModal()"
-          [disabled]="isSaving"
-        >
-          Anulo
-        </button>
-
-        <button
-          type="submit"
-          class="submit-button"
-          [disabled]="isSaving"
-        >
-          <i class="fa-solid fa-calendar-check"></i>
-          {{ isSaving ? 'Duke ruajtur...' : 'Ruaj terminin' }}
-        </button>
-      </div>
-
-    </form>
-
-  </div>
-</div>
-
-<!-- Dritarja për regjistrimin e pacientit -->
-<div
-  *ngIf="isPatientFormOpen"
-  class="modal-overlay"
-  (click)="closePatientForm()"
->
-  <div
-    class="booking-modal patient-modal"
-    (click)="$event.stopPropagation()"
-  >
-
-    <div class="modal-header">
-      <div>
-        <h2>Regjistro pacient të ri</h2>
-        <p>Plotësoni të dhënat e pacientit.</p>
-      </div>
-
-      <button
-        type="button"
-        class="close-modal"
-        (click)="closePatientForm()"
-        [disabled]="isSavingPatient"
-        aria-label="Mbyll dritaren"
-      >
-        ×
-      </button>
     </div>
 
-    <form (ngSubmit)="savePatient()">
+    <div class="flex justify-content-end gap-2 mt-4">
+      <p-button
+        label="Anulo"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="isSaving"
+        (onClick)="closeModal()"
+      />
 
-      <div class="form-group">
-        <label for="newPatientFirstName">Emri *</label>
-        <input
-          id="newPatientFirstName"
-          name="newPatientFirstName"
-          type="text"
-          [(ngModel)]="newPatient.emri"
-          required
-        />
+      <p-button
+        type="submit"
+        label="Ruaj terminin"
+        icon="pi pi-calendar-check"
+        styleClass="appointment-primary-button"
+        [loading]="isSaving"
+        [disabled]="isSaving"
+      />
+    </div>
+  </form>
+</p-dialog>
+
+<!-- Regjistrimi i pacientit -->
+<p-dialog
+  [(visible)]="isPatientFormOpen"
+  [modal]="true"
+  [closable]="!isSavingPatient"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '560px', maxWidth: '95vw' }"
+  header="Regjistro pacient të ri"
+  (onHide)="closePatientForm()"
+>
+  <p class="text-color-secondary mt-0 mb-4">
+    Plotësoni të dhënat e pacientit.
+  </p>
+
+  <form (ngSubmit)="savePatient()">
+
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientFirstName" class="block font-medium mb-2">Emri *</label>
+          <input
+            pInputText
+            id="newPatientFirstName"
+            name="newPatientFirstName"
+            type="text"
+            [(ngModel)]="newPatient.emri"
+            class="w-full"
+            required
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientLastName">Mbiemri *</label>
-        <input
-          id="newPatientLastName"
-          name="newPatientLastName"
-          type="text"
-          [(ngModel)]="newPatient.mbiemri"
-          required
-        />
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientLastName" class="block font-medium mb-2">Mbiemri *</label>
+          <input
+            pInputText
+            id="newPatientLastName"
+            name="newPatientLastName"
+            type="text"
+            [(ngModel)]="newPatient.mbiemri"
+            class="w-full"
+            required
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientNumber">Numri personal *</label>
-        <input
-          id="newPatientNumber"
-          name="newPatientNumber"
-          type="text"
-          [(ngModel)]="newPatient.personal_number"
-          required
-        />
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientNumber" class="block font-medium mb-2">Numri personal *</label>
+          <input
+            pInputText
+            id="newPatientNumber"
+            name="newPatientNumber"
+            type="text"
+            [(ngModel)]="newPatient.personal_number"
+            class="w-full"
+            required
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientBirth">Data e lindjes *</label>
-        <input
-          id="newPatientBirth"
-          name="newPatientBirth"
-          type="date"
-          [(ngModel)]="newPatient.date_of_birth"
-          required
-        />
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientBirth" class="block font-medium mb-2">Data e lindjes *</label>
+          <input
+            pInputText
+            id="newPatientBirth"
+            name="newPatientBirth"
+            type="date"
+            [(ngModel)]="newPatient.date_of_birth"
+            class="w-full"
+            required
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientGender">Gjinia</label>
-        <select
-          id="newPatientGender"
-          name="newPatientGender"
-          [(ngModel)]="newPatient.gender"
-        >
-          <option value="">Zgjidh gjininë</option>
-          <option value="Mashkull">Mashkull</option>
-          <option value="Femër">Femër</option>
-        </select>
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientGender" class="block font-medium mb-2">Gjinia</label>
+          <p-select
+            inputId="newPatientGender"
+            name="newPatientGender"
+            [(ngModel)]="newPatient.gender"
+            [options]="genderOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Zgjidh gjininë"
+            appendTo="body"
+            styleClass="w-full"
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientPhone">Telefoni</label>
-        <input
-          id="newPatientPhone"
-          name="newPatientPhone"
-          type="text"
-          [(ngModel)]="newPatient.telefoni"
-        />
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="newPatientPhone" class="block font-medium mb-2">Telefoni</label>
+          <input
+            pInputText
+            id="newPatientPhone"
+            name="newPatientPhone"
+            type="text"
+            [(ngModel)]="newPatient.telefoni"
+            class="w-full"
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientEmail">Email</label>
-        <input
-          id="newPatientEmail"
-          name="newPatientEmail"
-          type="email"
-          [(ngModel)]="newPatient.email"
-        />
+      <div class="col-12">
+        <div class="field">
+          <label for="newPatientEmail" class="block font-medium mb-2">Email</label>
+          <input
+            pInputText
+            id="newPatientEmail"
+            name="newPatientEmail"
+            type="email"
+            [(ngModel)]="newPatient.email"
+            class="w-full"
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientAddress">Adresa</label>
-        <input
-          id="newPatientAddress"
-          name="newPatientAddress"
-          type="text"
-          [(ngModel)]="newPatient.address"
-        />
+      <div class="col-12">
+        <div class="field">
+          <label for="newPatientAddress" class="block font-medium mb-2">Adresa</label>
+          <input
+            pInputText
+            id="newPatientAddress"
+            name="newPatientAddress"
+            type="text"
+            [(ngModel)]="newPatient.address"
+            class="w-full"
+          />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="newPatientBlood">Grupi i gjakut</label>
-        <input
-          id="newPatientBlood"
-          name="newPatientBlood"
-          type="text"
-          [(ngModel)]="newPatient.blood_group"
-        />
+      <div class="col-12">
+        <div class="field">
+          <label for="newPatientBlood" class="block font-medium mb-2">Grupi i gjakut</label>
+          <input
+            pInputText
+            id="newPatientBlood"
+            name="newPatientBlood"
+            type="text"
+            [(ngModel)]="newPatient.blood_group"
+            class="w-full"
+          />
+        </div>
       </div>
+    </div>
 
-      <div class="modal-buttons">
-        <button
-          type="button"
-          class="secondary-button"
-          (click)="closePatientForm()"
-          [disabled]="isSavingPatient"
-        >
-          Anulo
-        </button>
+    <div class="flex justify-content-end gap-2 mt-4">
+      <p-button
+        label="Anulo"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="isSavingPatient"
+        (onClick)="closePatientForm()"
+      />
 
-        <button
-          type="submit"
-          class="submit-button"
-          [disabled]="isSavingPatient"
-        >
-          {{ isSavingPatient ? 'Duke ruajtur...' : 'Regjistro pacientin' }}
-        </button>
-      </div>
-
-    </form>
-
-  </div>
-</div>
+      <p-button
+        type="submit"
+        label="Regjistro pacientin"
+        icon="pi pi-user-plus"
+        styleClass="appointment-primary-button"
+        [loading]="isSavingPatient"
+        [disabled]="isSavingPatient"
+      />
+    </div>
+  </form>
+</p-dialog>

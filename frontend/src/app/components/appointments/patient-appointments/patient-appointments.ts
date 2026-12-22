@@ -2,8 +2,11 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { SelectModule } from 'primeng/select';
+import { InputTextModule } from 'primeng/inputtext';
 
 import {
   AppointmentService,
@@ -32,16 +35,33 @@ interface AppointmentGroup {
     CommonModule,
     FormsModule,
     ButtonModule,
-    DialogModule
+    DialogModule,
+    SelectModule,
+    InputTextModule
   ],
   templateUrl: './patient-appointments.html',
   styleUrl: './patient-appointments.scss'
 })
 export class PatientAppointments implements OnInit {
-
   patientName = '';
   role = '';
   today = this.getLocalDate();
+
+  genderOptions = [
+    { label: 'Mashkull', value: 'Mashkull' },
+    { label: 'Femër', value: 'Femër' }
+  ];
+
+  timeOptions = [
+    { label: '08:00', value: '08:00' },
+    { label: '09:00', value: '09:00' },
+    { label: '10:00', value: '10:00' },
+    { label: '11:00', value: '11:00' },
+    { label: '12:00', value: '12:00' },
+    { label: '13:00', value: '13:00' },
+    { label: '14:00', value: '14:00' },
+    { label: '15:00', value: '15:00' }
+  ];
 
   doctors: Doctor[] = [];
   patients: Patient[] = [];
@@ -137,8 +157,10 @@ export class PatientAppointments implements OnInit {
           patientId: appointment.patient_id,
           doctorId: appointment.doctor_id,
           date,
-          patientName: `${appointment.patient_first_name || 'Pacient'} ${appointment.patient_last_name || ''}`.trim(),
-          doctorName: `Dr. ${appointment.doctor_first_name || ''} ${appointment.doctor_last_name || ''}`.trim(),
+          patientName:
+            `${appointment.patient_first_name || 'Pacient'} ${appointment.patient_last_name || ''}`.trim(),
+          doctorName:
+            `Dr. ${appointment.doctor_first_name || ''} ${appointment.doctor_last_name || ''}`.trim(),
           appointments: []
         });
       }
@@ -263,7 +285,6 @@ export class PatientAppointments implements OnInit {
       next: createdPatient => {
         this.isSavingPatient = false;
         this.isPatientFormOpen = false;
-
         this.loadPatients();
 
         if (createdPatient.id) {
@@ -271,14 +292,15 @@ export class PatientAppointments implements OnInit {
         }
 
         this.resetPatientForm();
-
         alert('Pacienti u regjistrua me sukses!');
         this.cdr.detectChanges();
       },
       error: error => {
         this.isSavingPatient = false;
-        console.error('Gabim gjatë regjistrimit të pacientit:', error);
-
+        console.error(
+          'Gabim gjatë regjistrimit të pacientit:',
+          error
+        );
         alert(error.error?.message || 'Pacienti nuk u regjistrua.');
         this.cdr.detectChanges();
       }
@@ -368,22 +390,26 @@ export class PatientAppointments implements OnInit {
         this.loadAppointments();
       },
       error: error => {
-        console.error('Gabim gjatë caktimit të terminit:', error);
-
+        console.error(
+          'Gabim gjatë caktimit të terminit:',
+          error
+        );
         this.isSaving = false;
-
         alert(
           error.error?.message ||
           'Termini nuk u caktua. Ju lutem provoni përsëri.'
         );
-
         this.cdr.detectChanges();
       }
     });
   }
 
   cancelAppointment(id: number): void {
-    if (!confirm('A jeni të sigurt që dëshironi ta anuloni këtë termin?')) {
+    if (
+      !confirm(
+        'A jeni të sigurt që dëshironi ta anuloni këtë termin?'
+      )
+    ) {
       return;
     }
 
