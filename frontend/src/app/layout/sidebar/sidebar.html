@@ -1,7 +1,7 @@
-﻿<aside class="sidebar">
+﻿<aside class="sidebar flex flex-column">
 
-  <div class="sidebar-logo">
-    <div class="logo-icon">
+  <div class="sidebar-logo flex align-items-center gap-3">
+    <div class="logo-icon flex align-items-center justify-content-center">
       <img src="/klinika-logo.svg" alt="Klinika" />
     </div>
 
@@ -14,49 +14,42 @@
   <div class="sidebar-menu">
     <p class="menu-title">MENU KRYESORE</p>
 
-    <!-- Dashboard për të gjithë -->
     <a routerLink="/dashboard" routerLinkActive="active">
-      <i class="fa-solid fa-chart-pie"></i>
+      <i class="pi pi-chart-pie"></i>
       <span>Dashboard</span>
     </a>
 
-    <!-- Vetëm Admin -->
     <a *ngIf="isAdmin" routerLink="/users" routerLinkActive="active">
-      <i class="fa-solid fa-users"></i>
+      <i class="pi pi-users"></i>
       <span>Përdoruesit</span>
     </a>
 
-    <!-- Admin, Recepsionist dhe Pacient -->
     <a *ngIf="isAdmin || isReceptionist || isPatient"
        routerLink="/doctors" routerLinkActive="active">
-      <i class="fa-solid fa-user-doctor"></i>
+      <i class="pi pi-user"></i>
       <span>Mjekët</span>
     </a>
 
-    <!-- Vetëm Admin -->
     <a *ngIf="isAdmin"
        routerLink="/doctor-management" routerLinkActive="active">
-      <i class="fa-solid fa-user-doctor"></i>
+      <i class="pi pi-user-edit"></i>
       <span>Menaxhimi i Mjekëve</span>
     </a>
 
-    <!-- Admin, Mjek dhe Recepsionist -->
     <a *ngIf="isAdmin || isDoctor || isReceptionist"
        routerLink="/patients" routerLinkActive="active">
-      <i class="fa-solid fa-hospital-user"></i>
+      <i class="pi pi-heart"></i>
       <span>Pacientët</span>
     </a>
 
-    <!-- Të gjithë -->
     <a routerLink="/appointments" routerLinkActive="active">
-      <i class="fa-solid fa-calendar-check"></i>
+      <i class="pi pi-calendar"></i>
       <span>Terminet</span>
     </a>
 
-    <!-- Admin dhe Mjek -->
     <a *ngIf="isAdmin || isDoctor || isPatient"
        routerLink="/prescriptions" routerLinkActive="active">
-      <i class="fa-solid fa-prescription"></i>
+      <i class="pi pi-file-edit"></i>
       <span>Recetat</span>
     </a>
 
@@ -64,12 +57,9 @@
 
   <div class="sidebar-footer">
     <a href="#" (click)="logout($event)">
-      <i class="fa-solid fa-right-from-bracket"></i>
+      <i class="pi pi-sign-out"></i>
       <span>Dil nga sistemi</span>
     </a>
   </div>
 
 </aside>
-
-
-
