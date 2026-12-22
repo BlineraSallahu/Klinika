@@ -1,7 +1,6 @@
-
 <div class="dashboard">
 
-  <div class="page-header">
+  <div class="page-header flex justify-content-between align-items-center">
     <div>
       <h1>Portali Im Shëndetësor</h1>
       <p>
@@ -17,11 +16,10 @@
 
   <div class="content-grid">
 
-    <!-- Next Appointment -->
     <div class="panel">
 
       <h2>
-        <i class="fa-solid fa-calendar-check"></i>
+        <i class="pi pi-calendar"></i>
         Termini Juaj i Ardhshëm
       </h2>
 
@@ -37,15 +35,19 @@
           {{ appointment.doctor }}
         </p>
 
-        <div class="actions">
+        <div class="actions flex gap-2">
 
           <button
+            pButton
+            type="button"
             class="secondary-button"
             (click)="changeAppointment()">
             Ndrysho Orarin
           </button>
 
           <button
+            pButton
+            type="button"
             class="cancel-button"
             (click)="cancelAppointment()">
             Anulo
@@ -60,16 +62,15 @@
 
     </div>
 
-    <!-- Prescriptions -->
     <div class="panel">
 
       <h2>
-        <i class="fa-solid fa-file-medical"></i>
+        <i class="pi pi-file"></i>
         Recetat Mjekësore
       </h2>
 
       <div
-        class="prescription"
+        class="prescription flex justify-content-between align-items-center"
         *ngFor="let prescription of prescriptions">
 
         <div>
@@ -83,11 +84,12 @@
           </p>
         </div>
 
-       <button
-         class="download-button"
-         (click)="downloadPrescription(prescription)">
-         Shkarko PDF
-       </button>
+        <button
+          pButton
+          type="button"
+          class="download-button"
+          (click)="downloadPrescription(prescription)">
+        </button>
 
       </div>
 
