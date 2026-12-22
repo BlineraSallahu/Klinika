@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
 
 @Component({
   selector: 'app-reception-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, InputTextModule, ButtonModule],
   templateUrl: './reception-dashboard.html',
   styleUrl: './reception-dashboard.scss'
 })

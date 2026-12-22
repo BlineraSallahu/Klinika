@@ -13,10 +13,8 @@
     </span>
   </div>
 
-
   <div class="content-grid">
 
-    <!-- Patient Registration -->
     <div class="panel">
 
       <h2>Regjistrim i Ri Pacienti</h2>
@@ -27,35 +25,37 @@
           <label>Emri & Mbiemri</label>
 
           <input
+            pInputText
             type="text"
             placeholder="Emri dhe mbiemri"
           />
         </div>
 
-
         <div class="form-group">
           <label>Numri Personal</label>
 
           <input
+            pInputText
             type="text"
             placeholder="Numri personal"
           />
         </div>
 
-
         <div class="form-group">
           <label>Numri i Telefonit</label>
 
           <input
+            pInputText
             type="text"
             placeholder="044 xxx xxx"
           />
         </div>
 
-
-        <button type="button" class="register-button">
-          <i class="fa-solid fa-user-plus"></i>
-
+        <button
+          pButton
+          type="button"
+          class="register-button">
+          <i class="pi pi-user-plus"></i>
           Regjistro Pacientin
         </button>
 
@@ -63,8 +63,6 @@
 
     </div>
 
-
-    <!-- Queue -->
     <div class="panel">
 
       <div class="panel-header">
@@ -76,11 +74,9 @@
 
       </div>
 
-
       <div
         class="queue-item"
-        *ngFor="let patient of waitingPatients"
-      >
+        *ngFor="let patient of waitingPatients">
 
         <div>
           <strong>{{ patient.name }}</strong>
@@ -90,13 +86,10 @@
           </p>
         </div>
 
-
         <span
           class="status"
           [class.waiting]="patient.status === 'Në Pritje'"
-          [class.doctor]="patient.status === 'Te Mjeku'"
-        >
-          {{ patient.status }}
+          [class.doctor]="patient.status === 'Te Mjeku'">
         </span>
 
       </div>
