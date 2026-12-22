@@ -1,21 +1,16 @@
-<header class="header">
+<header class="header flex align-items-center justify-content-between gap-3">
 
   <div class="header-left">
     <h2>Paneli i Menaxhimit</h2>
     <p>Mirë se vini në sistemin e klinikës</p>
   </div>
 
-  <div class="header-right">
+  <div class="header-right flex align-items-center">
 
-    <button class="notification-btn" aria-label="Njoftimet">
-      <i class="fa-regular fa-bell"></i>
-      <span class="notification-dot"></span>
-    </button>
+    <div class="user-profile flex align-items-center">
+      <div class="user-avatar flex align-items-center justify-content-center">{{ initial }}</div>
 
-    <div class="user-profile">
-      <div class="user-avatar">{{ initial }}</div>
-
-      <div class="user-info">
+      <div class="user-info flex flex-column">
         <strong>{{ fullName }}</strong>
         <span>{{ role }}</span>
       </div>
