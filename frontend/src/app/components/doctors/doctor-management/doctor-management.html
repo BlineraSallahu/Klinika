@@ -19,7 +19,7 @@
   <div class="grid mb-4">
     <div class="col-12 md:col-4">
       <div class="stat-card flex align-items-center gap-3">
-        <i class="pi pi-user stat-icon"></i>
+       <i class="pi pi-user stat-icon flex align-items-center justify-content-center"></i>
         <div>
           <span>Gjithsej mjekë</span>
           <h2>{{ doctors.length }}</h2>
@@ -29,7 +29,7 @@
 
     <div class="col-12 md:col-4">
       <div class="stat-card flex align-items-center gap-3">
-        <i class="pi pi-heart stat-icon"></i>
+       <i class="pi pi-heart stat-icon flex align-items-center justify-content-center"></i>
         <div>
           <span>Specializime</span>
           <h2>{{ specializationCount }}</h2>
@@ -39,7 +39,7 @@
 
     <div class="col-12 md:col-4">
       <div class="stat-card flex align-items-center gap-3">
-        <i class="pi pi-user-plus stat-icon"></i>
+        <i class="pi pi-user-plus stat-icon flex align-items-center justify-content-center"></i>
         <div>
           <span>Mjekë të regjistruar</span>
           <h2>{{ doctors.length }}</h2>
@@ -63,7 +63,7 @@
       />
     </div>
 
-    <div *ngIf="errorMessage" class="error-message">
+    <div *ngIf="errorMessage" class="error-message flex align-items-center flex-wrap gap-3">
       {{ errorMessage }}
 
       <p-button
