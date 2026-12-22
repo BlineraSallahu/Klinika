@@ -1,7 +1,7 @@
 ﻿
 <div class="dashboard">
 
-  <div class="welcome-section">
+  <div class="welcome-section flex align-items-center justify-content-between gap-3">
     <div>
       <h1>Mirë se vini në Klinikë</h1>
       <p>Ja një përmbledhje e aktivitetit të klinikës sonë</p>
@@ -12,10 +12,9 @@
 
   <div class="stats-grid">
 
-    <!-- Pacientët -->
-    <div class="stat-card">
-      <div class="stat-icon patients-icon">
-        <i class="fa-solid fa-hospital-user"></i>
+    <div class="stat-card flex align-items-center gap-3">
+      <div class="stat-icon patients-icon flex align-items-center justify-content-center">
+        <i class="pi pi-users"></i>
       </div>
       <div>
         <p>Gjithsej pacientë</p>
@@ -24,10 +23,9 @@
       </div>
     </div>
 
-    <!-- Mjekët -->
-    <div class="stat-card">
-      <div class="stat-icon doctors-icon">
-        <i class="fa-solid fa-user-doctor"></i>
+    <div class="stat-card flex align-items-center gap-3">
+      <div class="stat-icon doctors-icon flex align-items-center justify-content-center">
+        <i class="pi pi-user"></i>
       </div>
       <div>
         <p>Mjekët</p>
@@ -36,10 +34,9 @@
       </div>
     </div>
 
-    <!-- Terminet -->
-    <div class="stat-card">
-      <div class="stat-icon appointments-icon">
-        <i class="fa-solid fa-calendar-check"></i>
+    <div class="stat-card flex align-items-center gap-3">
+      <div class="stat-icon appointments-icon flex align-items-center justify-content-center">
+        <i class="pi pi-calendar"></i>
       </div>
       <div>
         <p>Terminet e planifikuara</p>
@@ -48,10 +45,9 @@
       </div>
     </div>
 
-    <!-- Përdoruesit: vetëm Administratori -->
-    <div class="stat-card" *ngIf="isAdmin">
-      <div class="stat-icon users-icon">
-        <i class="fa-solid fa-users"></i>
+    <div class="stat-card flex align-items-center gap-3" *ngIf="isAdmin">
+      <div class="stat-icon users-icon flex align-items-center justify-content-center">
+        <i class="pi pi-users"></i>
       </div>
       <div>
         <p>Përdoruesit</p>
@@ -62,10 +58,9 @@
 
   </div>
 
-  <!-- Terminet e fundit -->
   <div class="appointments-section">
 
-    <div class="section-header">
+    <div class="section-header flex align-items-center justify-content-between gap-3">
       <div>
         <h2>Terminet e fundit</h2>
         <p>Pasqyra e termineve të planifikuara</p>
@@ -83,10 +78,7 @@
         <span>Statusi</span>
       </div>
 
-      <div
-        class="table-row"
-        *ngFor="let appointment of latestAppointments"
-      >
+      <div class="table-row" *ngFor="let appointment of latestAppointments">
         <span>
           {{ appointment.patient_first_name }}
           {{ appointment.patient_last_name }}
@@ -101,18 +93,12 @@
           {{ appointment.appointment_date | date:'dd.MM.yyyy' }}
         </span>
 
-        <span
-          class="status"
-          [ngClass]="getStatusClass(appointment.status)"
-        >
+        <span class="status" [ngClass]="getStatusClass(appointment.status)">
           {{ getStatusLabel(appointment.status) }}
         </span>
       </div>
 
-      <div
-        class="table-row"
-        *ngIf="latestAppointments.length === 0"
-      >
+      <div class="table-row" *ngIf="latestAppointments.length === 0">
         <span>Nuk ka termine të regjistruara.</span>
       </div>
 
