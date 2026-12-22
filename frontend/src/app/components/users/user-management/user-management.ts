@@ -2,6 +2,12 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { InputTextModule } from 'primeng/inputtext';
+import { TooltipModule } from 'primeng/tooltip';
+
 import { UserService, User as ApiUser } from '../../../services/user.service';
 
 interface User {
@@ -14,7 +20,14 @@ interface User {
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ButtonModule,
+    TableModule,
+    InputTextModule,
+    TooltipModule
+  ],
   templateUrl: './user-management.html',
   styleUrl: './user-management.scss'
 })
@@ -73,13 +86,13 @@ export class UserManagement implements OnInit {
 
   get doctorCount(): number {
     return this.users.filter(user =>
-      ['Doctor', 'Doktor'].includes(user.role)
+      ['doctor', 'doktor'].includes(user.role.trim().toLowerCase())
     ).length;
   }
 
   get adminCount(): number {
     return this.users.filter(user =>
-      ['Admin', 'Administrator'].includes(user.role)
+      ['admin', 'administrator'].includes(user.role.trim().toLowerCase())
     ).length;
   }
 

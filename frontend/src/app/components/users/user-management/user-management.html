@@ -1,4 +1,6 @@
-﻿<div class="users-page">
+﻿
+<div class="users-page">
+
   <div class="page-header">
     <div>
       <h1>Menaxhimi i Përdoruesve</h1>
@@ -7,8 +9,9 @@
   </div>
 
   <div class="stats-grid">
+
     <div class="stat-card">
-      <i class="fa-solid fa-users"></i>
+      <i class="pi pi-users"></i>
       <div>
         <span>Gjithsej përdorues</span>
         <h2>{{ users.length }}</h2>
@@ -16,7 +19,7 @@
     </div>
 
     <div class="stat-card">
-      <i class="fa-solid fa-user-doctor"></i>
+      <i class="pi pi-user"></i>
       <div>
         <span>Gjithsej mjekë</span>
         <h2>{{ doctorCount }}</h2>
@@ -24,63 +27,91 @@
     </div>
 
     <div class="stat-card">
-      <i class="fa-solid fa-user-shield"></i>
+      <i class="pi pi-shield"></i>
       <div>
         <span>Administratorë</span>
-        <h2>{{ users.filter(u => u.role === 'Administrator').length }}</h2>
+        <h2>{{ adminCount }}</h2>
       </div>
     </div>
+
   </div>
 
   <section class="users-panel">
+
     <div class="panel-header">
       <h2>Lista e Përdoruesve</h2>
+
       <input
+        pInputText
         type="text"
         placeholder="Kërko sipas emrit ose emailit..."
         [(ngModel)]="searchText">
     </div>
 
-    <p *ngIf="loading">Duke i ngarkuar përdoruesit...</p>
-    <p *ngIf="errorMessage" class="empty-message">{{ errorMessage }}</p>
+    <p *ngIf="loading" class="empty-message">
+      Duke i ngarkuar përdoruesit...
+    </p>
+
+    <p *ngIf="errorMessage" class="empty-message">
+      {{ errorMessage }}
+    </p>
 
     <div class="table-wrapper" *ngIf="!loading && !errorMessage">
-      <table>
-        <thead>
+
+      <p-table
+        [value]="filteredUsers"
+        [tableStyle]="{'min-width': '40rem'}"
+        [stripedRows]="true">
+
+        <ng-template #header>
           <tr>
             <th>Emri</th>
             <th>Email</th>
             <th>Roli</th>
             <th>Veprimet</th>
           </tr>
-        </thead>
+        </ng-template>
 
-        <tbody>
-          <tr *ngFor="let user of filteredUsers">
+        <ng-template #body let-user>
+          <tr>
             <td>{{ user.name }}</td>
+
             <td>{{ user.email }}</td>
+
             <td>
-              <span class="role-badge">{{ user.role }}</span>
+              <span class="role-badge">
+                {{ user.role }}
+              </span>
             </td>
+
             <td>
               <div class="actions">
-                <button
-                  class="delete-button"
-                  (click)="deleteUser(user.id)"
-                  title="Fshij">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
+                <p-button
+                  icon="pi pi-times"
+                  severity="danger"
+                  [rounded]="true"
+                  [text]="true"
+                  size="small"
+                  pTooltip="Fshij përdoruesin"
+                  (onClick)="deleteUser(user.id)">
+                </p-button>
               </div>
             </td>
           </tr>
+        </ng-template>
 
-          <tr *ngIf="filteredUsers.length === 0">
+        <ng-template #emptymessage>
+          <tr>
             <td colspan="4" class="empty-message">
               Nuk u gjet asnjë përdorues.
             </td>
           </tr>
-        </tbody>
-      </table>
+        </ng-template>
+
+      </p-table>
+
     </div>
+
   </section>
+
 </div>
