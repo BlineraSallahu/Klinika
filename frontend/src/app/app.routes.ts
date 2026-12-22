@@ -1,6 +1,5 @@
 ﻿
 import { Routes } from '@angular/router';
-import { Login } from './components/login/login';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { authGuard } from './guards/auth.guard';
 
@@ -11,9 +10,11 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
-    path: 'login',
-    component: Login
-  },
+  path: 'login',
+  loadComponent: () =>
+    import('./components/login/login')
+      .then(m => m.Login)
+},
   {
     path: '',
     component: MainLayout,

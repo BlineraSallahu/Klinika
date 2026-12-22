@@ -1,8 +1,5 @@
 .login-container {
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   background: linear-gradient(135deg, #e8f1ff, #f5f8fc);
   font-family: Arial, sans-serif;
 }
@@ -30,8 +27,6 @@
 }
 
 .form-group {
-  display: flex;
-  flex-direction: column;
   margin-bottom: 20px;
 }
 
@@ -57,7 +52,6 @@
   width: 100%;
   padding: 14px;
   background: #2563a6;
-  color: white;
   border: none;
   border-radius: 8px;
   font-size: 16px;
