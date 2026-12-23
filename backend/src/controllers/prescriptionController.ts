@@ -21,10 +21,9 @@ export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
       : "";
 
     const allowedRoles = [
-      "Administrator",
-      "Doktor",
-      "Recepsioniste",
-      "Pacient"
+     "Administrator",
+     "Doktor",
+     "Pacient"
     ];
 
     if (!allowedRoles.includes(normalizedRole)) {
@@ -94,9 +93,16 @@ export const getAllPrescriptions = async (req: AuthRequest, res: Response) => {
 };
 
 
+
 export const addPrescription = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.userId;
+    const role = req.user?.role;
+
+    const normalizedRole =
+      role === "Admin" ? "Administrator" :
+      role === "Doctor" ? "Doktor" :
+      role;
 
     const {
       patient_id,
@@ -109,15 +115,19 @@ export const addPrescription = async (req: AuthRequest, res: Response) => {
 
     let doctorId: number | null = null;
 
-    if (userId) {
+    if (normalizedRole === "Doktor") {
       const docResult = await pool.query(
         "SELECT id FROM doctors WHERE user_id = $1 LIMIT 1",
         [userId]
       );
 
-      if (docResult.rows.length > 0) {
-        doctorId = docResult.rows[0].id;
+      if (docResult.rows.length === 0) {
+        return res.status(403).json({
+          message: "Profili i doktorit nuk u gjet!"
+        });
       }
+
+      doctorId = docResult.rows[0].id;
     }
 
     let resolvedPatientId = patient_id ? Number(patient_id) : null;
@@ -141,6 +151,23 @@ export const addPrescription = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({
         message: "Pacienti nuk u gjet! Ju lutem zgjidhni një pacient ekzistues."
       });
+    }
+
+    if (normalizedRole === "Doktor") {
+      const patientCheck = await pool.query(
+        `SELECT 1
+         FROM appointments
+         WHERE patient_id = $1
+           AND doctor_id = $2
+         LIMIT 1`,
+        [resolvedPatientId, userId]
+      );
+
+      if (patientCheck.rows.length === 0) {
+        return res.status(403).json({
+          message: "Nuk keni leje të krijoni recetë për këtë pacient!"
+        });
+      }
     }
 
     const medDetails = (

@@ -9,7 +9,12 @@ import { authorizeRoles } from "../middleware/roleMiddleware";
 
 const router = Router();
 
-router.get("/", verifyToken, getAllPrescriptions);
+router.get(
+  "/",
+  verifyToken,
+  authorizeRoles("Administrator", "Doktor", "Pacient"),
+  getAllPrescriptions
+);
 router.post("/", verifyToken, authorizeRoles("Administrator", "Doktor"), addPrescription);
 router.delete("/:id", verifyToken, authorizeRoles("Administrator"), deletePrescription);
 
