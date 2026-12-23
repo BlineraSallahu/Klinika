@@ -268,7 +268,9 @@ export class AppointmentService {
                 ? userId
                 : Number(data.doctor_id);
 
-            const patientId = Number(data.patient_id);
+           const patientId = normalizedRole === 'Doktor'
+           ? existing.rows[0].patient_id
+           : Number(data.patient_id);
 
             if (!patientId || !doctorId || !data.appointment_date) {
                 throw new Error('MISSING_APPOINTMENT_DATA');
