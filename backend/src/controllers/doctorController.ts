@@ -164,10 +164,30 @@ export const addDoctor = async (req: AuthRequest, res: Response) => {
   }
 };
 
+
 export const updateDoctor = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { first_name, last_name, email, phone, specialization, license_number } = req.body;
+    const userId = req.user?.userId;
+    const role = req.user?.role?.toLowerCase();
+
+    const isAdmin = role === "admin" || role === "administrator";
+    const isDoctor = role === "doctor" || role === "doktor";
+
+    if (!isAdmin && !isDoctor) {
+      return res.status(403).json({
+        message: "Nuk keni leje për këtë veprim!"
+      });
+    }
+
+    const {
+      first_name,
+      last_name,
+      email,
+      phone,
+      specialization,
+      license_number
+    } = req.body;
 
     const result = await pool.query(
       `UPDATE doctors
@@ -178,22 +198,41 @@ export const updateDoctor = async (req: AuthRequest, res: Response) => {
            specialization = COALESCE($5, specialization),
            license_number = COALESCE($6, license_number)
        WHERE id = $7
+         AND ($8 = TRUE OR user_id = $9)
        RETURNING *`,
-      [first_name, last_name, email, phone, specialization, license_number, id]
+      [
+        first_name,
+        last_name,
+        email,
+        phone,
+        specialization,
+        license_number,
+        id,
+        isAdmin,
+        userId
+      ]
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ message: "Mjeku nuk u gjet!" });
+      return res.status(404).json({
+        message: "Mjeku nuk u gjet ose nuk keni leje për ta ndryshuar!"
+      });
     }
 
     return res.status(200).json(result.rows[0]);
+
   } catch (error: any) {
     if (error.code === "23505") {
-      return res.status(409).json({ message: "Ky numër i licencës ekziston tashmë!" });
+      return res.status(409).json({
+        message: "Ky numër i licencës ekziston tashmë!"
+      });
     }
 
     console.error("Gabim gjatë përditësimit të mjekut:", error);
-    return res.status(500).json({ message: "Gabim në server!" });
+
+    return res.status(500).json({
+      message: "Gabim në server!"
+    });
   }
 };
 
