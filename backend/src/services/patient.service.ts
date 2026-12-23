@@ -35,12 +35,20 @@ export class PatientService {
    
     // Merr te gjithe pacientet e klinikes per mjekun
     async getPatientsForDoctor(userId: number): Promise<Patient[]> {
-        const result = await pool.query(
-            `${SELECT_PATIENT} ORDER BY p.id ASC`
-        );
+    const result = await pool.query(
+        `${SELECT_PATIENT}
+         WHERE EXISTS (
+             SELECT 1
+             FROM appointments a
+             WHERE a.patient_id = p.id
+               AND a.doctor_id = $1
+         )
+         ORDER BY p.id ASC`,
+        [userId]
+    );
 
-        return result.rows;
-    }
+    return result.rows;
+}
 
 
     async getPatientById(id: string): Promise<Patient | null> {
