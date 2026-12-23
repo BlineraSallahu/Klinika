@@ -1,11 +1,11 @@
-<div class="clinic-layout">
+<div class="clinic-layout flex">
 
   <app-sidebar></app-sidebar>
 
-  <div class="main-content">
+  <div class="main-content flex flex-column">
     <app-header></app-header>
 
-    <main class="page-content">
+    <main class="page-content flex-1">
       <router-outlet></router-outlet>
     </main>
   </div>
