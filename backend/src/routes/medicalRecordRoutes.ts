@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 import {
   getAllMedicalRecords,
@@ -11,10 +12,14 @@ import { authorizeRoles } from "../middleware/roleMiddleware";
 
 const router = Router();
 
-router.get("/", verifyToken, getAllMedicalRecords);
-router.get("/patient/:patientId", verifyToken, getMedicalRecordsByPatient);
+router.get("/", verifyToken, authorizeRoles("Administrator", "Doktor", "Pacient"), getAllMedicalRecords);
+
+router.get("/patient/:patientId", verifyToken, authorizeRoles("Administrator", "Doktor", "Pacient"), getMedicalRecordsByPatient);
+
 router.post("/", verifyToken, authorizeRoles("Administrator", "Doktor"), addMedicalRecord);
+
 router.put("/:id", verifyToken, authorizeRoles("Administrator", "Doktor"), updateMedicalRecord);
+
 router.delete("/:id", verifyToken, authorizeRoles("Administrator", "Doktor"), deleteMedicalRecord);
 
 export default router;
