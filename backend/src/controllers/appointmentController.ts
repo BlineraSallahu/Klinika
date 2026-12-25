@@ -239,18 +239,24 @@ export class AppointmentController {
     // Anulon/fshin termin.
     deleteAppointment = async (req: AuthRequest, res: Response) => {
         try {
-            const id = Number(req.params.id);
+           const id = Number(req.params.id);
+           const userId = req.user?.userId;
 
-            if (!Number.isInteger(id) || id <= 0) {
-                res.status(400).json({ message: 'ID e pavlefshme.' });
-                return;
-            }
+        if (!userId) {
+           res.status(401).json({ message: 'Duhet të kyçeni.' });
+           return;
+        }
 
-            const appointment = await appointmentService.deleteAppointment(
-                id,
-                req.user?.userId,
-                req.user?.role
-            );
+        if (!Number.isInteger(id) || id <= 0) {
+           res.status(400).json({ message: 'ID e pavlefshme.' });
+           return;
+        }
+
+           const appointment = await appointmentService.deleteAppointment(
+             id,
+             userId,
+             req.user?.role
+           );
 
             if (!appointment) {
                 res.status(404).json({
