@@ -44,8 +44,14 @@ export const addService = async (req: Request, res: Response) => {
 
 export const updateService = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const { name, description, price } = req.body;
+  const id = Number(req.params.id);
+const { name, description, price } = req.body;
+
+if (!Number.isInteger(id) || id <= 0) {
+  return res.status(400).json({
+    message: "ID e pavlefshme!"
+  });
+}
 
     if (!name || price === undefined || price === null || price === "") {
       return res.status(400).json({ message: "Emri dhe cmimi jane te detyrueshem!" });
@@ -78,13 +84,18 @@ export const updateService = async (req: Request, res: Response) => {
 
 export const deleteService = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+   const id = Number(req.params.id);
 
-    const result = await pool.query(
-      "DELETE FROM services WHERE id = $1 RETURNING id",
-      [id]
-    );
+if (!Number.isInteger(id) || id <= 0) {
+  return res.status(400).json({
+    message: "ID e pavlefshme!"
+  });
+}
 
+const result = await pool.query(
+  "DELETE FROM services WHERE id = $1 RETURNING id",
+  [id]
+);
     if (result.rows.length === 0) {
       return res.status(404).json({ message: "Sherbimi nuk u gjet!" });
     }
